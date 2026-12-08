@@ -1,0 +1,33 @@
+# Java / Gradle
+.gradle/
+build/
+out/
+bin/
+*.class
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.classpath
+.project
+
+# OS
+.DS_Store
+Thumbs.db
+
+# 로컬 설정·비밀값
+.env
+.env.local
+application-local.yml
+application-secret.yml
+*.log
+logs/
+
+# docker volume (compose 는 named volume 을 쓰므로 보통 생기지 않는다)
+data/
