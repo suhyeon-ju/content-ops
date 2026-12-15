@@ -39,4 +39,5 @@ management:
         include: health, info
   endpoint:
     health:
-      show-details: always
+      # 비로그인 요청에 디스크 경로·DB·Redis 버전을 노출하지 않는다. K8s probe 는 status 만 본다.
+      show-details: when-authorized
