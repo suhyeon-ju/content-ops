@@ -42,11 +42,36 @@ docker compose exec postgres psql -U contentops -d contentops -c "select version
 ./gradlew test
 ```
 
-## 다음 (2일차~)
+## 2일차: 인증 (JWT + 구글 OAuth2 + 역할)
 
-- 2일차(12/10): `member` 엔티티 + JWT 발급·검증 + Security 설정 + 역할 3개
-- 3일차(12/11): 구글 OAuth2 로그인 + refresh 토큰 Redis 저장·재발급 + 공통 응답/에러 규약
-- 4일차~: 콘텐츠 CRUD, 생성 요청(202)·워커 폴러, Gemini 연동, 검수(HITL), 감사 로그, 비용 집계
+- 구글 로그인으로 최초 인증 → 서버가 JWT(access 30분 / refresh 7일)를 발급 → 이후 API 는 `Authorization: Bearer <access>` 로 호출.
+- refresh 는 Redis `refresh:{memberId}` 에 jti 만 저장하고, 재발급마다 회전한다(한 번 쓴 refresh 재사용 시 401).
+- 역할: `CREATOR`(가입 기본) / `REVIEWER` / `ADMIN`. 역할 변경 API 는 없다 → DB 에서 직접:
+  `docker compose exec postgres psql -U contentops -d contentops -c "update member set role='ADMIN' where email='you@gmail.com'"`
+- 에러 응답은 항상 `{"code","message","traceId"}` (예: 토큰 없이 `/api/me` → 401 `UNAUTHORIZED`).
+
+### 구글 로그인 켜기
+
+키가 없으면 **구글 로그인만 꺼지고** 앱은 정상 기동한다(로그에 `구글 OAuth2 로그인 비활성` 출력).
+켜려면 구글 클라우드 콘솔에서 OAuth 클라이언트(웹 애플리케이션)를 만들고,
+승인된 리디렉션 URI 에 `http://localhost:8080/login/oauth2/code/google` 을 넣은 뒤 `.env` 에 채운다.
+
+```bash
+cp .env.example .env   # GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET 채우기 (.env 는 커밋되지 않는다)
+./gradlew bootRun
+# 브라우저로 http://localhost:8080/oauth2/authorization/google → 로그인 후 JSON 으로 토큰이 온다
+```
+
+### JWT secret
+
+- 프로파일 없이 실행하면 `local` 로 뜨고 local 전용 더미 secret 을 쓴다.
+- 그 외 프로파일(`prod` 등)은 `JWT_SECRET`(32바이트 이상)이 없거나 더미값이면 **기동이 실패**한다.
+
+## 다음
+
+- 3일차: 콘텐츠 CRUD·캐시, 생성 요청(202) + Idempotency-Key + Redis 분산 락
+- 4일차: 워커 폴러(SKIP LOCKED)·LLM 호출·재시도·비용 계측
+- 5일차: 검수·발행·감사 로그·자산 presigned URL / 6일차: CI·Docker·kind / 7일차: 동시성 검증·문서
 
 ## 하지 않은 것
 
