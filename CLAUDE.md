@@ -5,7 +5,7 @@
 
 - 프로젝트: ContentOps — AI 콘텐츠 검수·발행 백오피스
 - 저장소: https://github.com/suhyeon-ju/content-ops (public, `main`)
-- 최종 수정: 2026-12-15
+- 최종 수정: 2026-12-16
 
 ---
 
@@ -64,26 +64,29 @@ curl http://localhost:8080/actuator/health   # {"status":"UP"}
 
 ---
 
-## 3. 현재 저장소 상태 (2026-12-10 기준 — Day 1 완료)
+## 3. 현재 저장소 상태 (2026-12-16 기준 — Day 2 완료)
 
-이미 있는 것. **다시 만들지 말고 이어서 쓴다.**
+이미 있는 것. **다시 만들지 말고 이어서 쓴다.** 세션별 상세 기록은 `docs/작업노트.md`, 겪은 문제는 `docs/troubleshooting.md`가 근거다.
 
 | 파일 | 내용 |
 |---|---|
-| `build.gradle` | Spring Boot 3.5.16, Java 17, web·data-jpa·validation·actuator·data-redis·flyway-core·flyway-database-postgresql·postgresql·lombok·test |
-| `docker-compose.yml` | 위 3개 서비스 + named volume 3개 + healthcheck |
-| `src/main/resources/application.yml` | `DB_URL`·`DB_USERNAME`·`DB_PASSWORD`·`REDIS_HOST`·`REDIS_PORT` 환경변수 기본값, `ddl-auto: validate`, `open-in-view: false`, actuator `health,info` |
-| `src/main/resources/db/migration/V1__init.sql` | **6 테이블** `member`, `content`, `generation_job`, `review`, `audit_log`, `asset` + **인덱스 4개** |
-| `src/main/java/com/contentops/ContentOpsApplication.java` | 진입점 |
-| `src/main/java/com/contentops/content/domain/ContentStatus.java` | 7개 상태 + 허용 전이표(`canTransitionTo`, `allowedNext`) |
-| `src/test/java/.../ContentStatusTest.java` | 전이표 검증 **20케이스** (7×7 전수 대조 포함) |
-| `README.md` | 1일차 실행법·범위 표 |
-| `.gitignore` | `.gradle/`, `build/`, `.env`, `application-secret.yml`, `*.log` 등 |
+| `build.gradle` | Day 1 의존성 + Spring Security 계열(`security`, `oauth2-client`, `oauth2-resource-server`, `spring-security-test`). 외부 JWT 라이브러리 없음 |
+| `docker-compose.yml` | postgres·redis·minio + named volume 3개 + healthcheck (**minio 이미지 pull 실패 — 아래 참고**) |
+| `application.yml` | DB·Redis 환경변수, `ddl-auto: validate`, `open-in-view: false`, health `show-details: when-authorized`, `app.jwt.*`, `.env` optional import, `local` 기본 프로파일 |
+| `db/migration/V1__init.sql` | 6 테이블 + 인덱스 4개 |
+| `db/migration/V2__fix_generation_job_claim_and_idempotency.sql` | `next_retry_at` NOT NULL default now(), 멱등 키 유니크를 `(content_id, idempotency_key)`로 |
+| `db/migration/V3__member_provider_unique.sql` | `member (provider, provider_id)` 유니크 |
+| `common/error/*`, `common/web/TraceIdFilter` | `ErrorCode`·`BusinessException`·`ErrorResponse{code,message,traceId}`·`GlobalExceptionHandler`, traceId MDC |
+| `auth/**` | `Member`·`MemberRole`, JWT(access 30m / refresh 7d, Redis `refresh:{memberId}`에 jti 저장·Lua 원자 회전), `SecurityConfig`(stateless, 401·403 JSON), 구글 OAuth2(키 없으면 비활성), `/api/auth/refresh`·`/api/auth/logout`·`/api/me` |
+| `content/domain/ContentStatus.java` | 7개 상태 + 허용 전이표 |
+| 테스트 | `ContentStatusTest`(20), `GenerationJobSchemaTest`(3), `AuthIntegrationTest`·`JwtSecretPolicyTest`·`MemberServiceTest` — **전체 37개 통과** |
 
-**Day 1 검증 상태 (사실)**
-- 단위 테스트 20케이스: 통과 확인됨.
-- SQL 문법(테이블 6 + 인덱스 4)과 YAML: 파싱 검증됨.
-- 실제 Postgres에 마이그레이션을 적용해 `/actuator/health` 200을 눈으로 확인하는 것은 **사용자 PC에서 남은 마지막 한 줄**이다. Day 1 검증 프롬프트에서 이것부터 확인한다.
+**검증 상태 (사실)**
+- Day 1: postgres·redis로 Flyway 적용, `/actuator/health` 200 확인.
+- Day 2: `./gradlew test` 37개 통과, curl로 `/api/me` 401 JSON, prod 프로파일 JWT_SECRET 미설정 시 기동 실패 확인.
+- 미확인: 실제 구글 로그인 왕복(클라이언트 키 없음).
+- **MinIO**: `minio/minio` pull 실패. 대체 1순위 `pgsty/minio` — 사용자 승인 대기, compose 미변경. Day 5 전에 결정.
+- 성공 응답은 래퍼(`ApiResponse`) 없이 DTO 그대로, 에러만 `ErrorResponse`로 감싼다(Day 2 결정).
 
 **패키지 구조 (예정, 이 이름을 쓴다)**
 ```
@@ -294,7 +297,7 @@ FOR UPDATE SKIP LOCKED;
 - 완료 기준: `docker compose up -d` → `/actuator/health` 200, `\dt`로 테이블 6개, `./gradlew test` 통과.
 - 커밋: `feat: 1일차 뼈대 — Gradle·Spring Boot 3.5, compose, Flyway V1, 상태 전이표` (이미 push됨)
 
-### Day 2 — 회원·인증 (Member + Security + JWT/OAuth2)
+### Day 2 — 회원·인증 (Member + Security + JWT/OAuth2) (완료)
 - 범위: `Member` 엔티티·리포지토리(역할 `CREATOR/REVIEWER/ADMIN`), 공통 응답·에러 규약(`ApiResponse`, `BusinessException`, `@RestControllerAdvice`), Spring Security 6 설정(stateless, `/actuator/health`·`/oauth2/**`·`/api/auth/refresh` 공개), JWT 발급·검증(access 30분 / refresh 7일 Redis), `/api/auth/refresh`·`/api/auth/logout`·`/api/me`, 구글 OAuth2 로그인(성공 시 회원 upsert 후 JWT 발급, 클라이언트 정보 없으면 비활성), `@PreAuthorize` 기반 역할 검사.
 - 완료 기준: 토큰 없이 보호 API 401 / CREATOR 토큰으로 200 / REVIEWER 토큰으로 CREATOR 전용 API 403 / refresh로 access 재발급 성공 / 테스트 통과.
 - 커밋: `feat: 회원·JWT 인증과 역할 기반 접근 제어`
