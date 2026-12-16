@@ -47,6 +47,7 @@ public class TestMembers {
                     + "(select id from content where creator_id = ?)", id);
             jdbc.update("delete from review where reviewer_id = ? or content_id in "
                     + "(select id from content where creator_id = ?)", id, id);
+            jdbc.update("delete from asset where content_id in (select id from content where creator_id = ?)", id);
             jdbc.update("delete from generation_job where content_id in (select id from content where creator_id = ?)", id);
             jdbc.update("delete from content where creator_id = ?", id);
             jdbc.update("delete from member where id = ?", id);

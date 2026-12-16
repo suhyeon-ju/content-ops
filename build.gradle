@@ -36,6 +36,13 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-oauth2-client'
     implementation 'org.springframework.boot:spring-boot-starter-oauth2-resource-server'
 
+    // 자산 업로드 presigned URL(S3 API). MinIO 전용 클라이언트 대신 AWS SDK 를 쓴 이유: endpoint 만 바꾸면 실제 S3 로 옮겨진다.
+    // 버전은 BOM 하나로 고정(2026-12-16 Maven Central 최신 release). 비동기 HTTP(netty)는 쓰지 않아 뺀다.
+    implementation platform('software.amazon.awssdk:bom:2.61.1')
+    implementation('software.amazon.awssdk:s3') {
+        exclude group: 'software.amazon.awssdk', module: 'netty-nio-client'
+    }
+
     implementation 'org.flywaydb:flyway-core'
     implementation 'org.flywaydb:flyway-database-postgresql'
     runtimeOnly 'org.postgresql:postgresql'

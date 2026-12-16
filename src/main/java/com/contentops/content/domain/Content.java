@@ -99,11 +99,7 @@ public class Content {
 
     /** 제목·본문 수정. null 인 값은 바꾸지 않는다(PATCH 의미). */
     public void edit(String newTitle, String newBody) {
-        if (!EDITABLE.contains(status)) {
-            // 전이는 아니지만 "상태 규칙 위반"이라 같은 코드를 쓴다. 클라이언트는 code 하나로 "상태 때문에 거부"를 판단한다.
-            throw new BusinessException(ErrorCode.INVALID_STATUS_TRANSITION,
-                    status + " 상태에서는 수정할 수 없습니다. 수정은 " + EDITABLE + " 상태에서만 가능합니다.");
-        }
+        assertEditable();
         if (newTitle != null) {
             if (newTitle.isBlank()) {
                 throw new BusinessException(ErrorCode.VALIDATION_FAILED, "title: 비어 있을 수 없습니다.");
@@ -131,6 +127,15 @@ public class Content {
         ContentStatus previous = changeStatus(ContentStatus.PUBLISHED);
         this.publishedAt = now;
         return previous;
+    }
+
+    /** 본문·첨부를 바꿀 수 있는 상태인지. 수정과 자산 업로드가 같은 규칙을 쓴다. */
+    public void assertEditable() {
+        if (!EDITABLE.contains(status)) {
+            // 전이는 아니지만 "상태 규칙 위반"이라 같은 코드를 쓴다. 클라이언트는 code 하나로 "상태 때문에 거부"를 판단한다.
+            throw new BusinessException(ErrorCode.INVALID_STATUS_TRANSITION,
+                    status + " 상태에서는 수정할 수 없습니다. 수정은 " + EDITABLE + " 상태에서만 가능합니다.");
+        }
     }
 
     public boolean isOwnedBy(Long memberId) {

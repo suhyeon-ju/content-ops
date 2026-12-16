@@ -23,8 +23,12 @@
   | `cgr.dev/chainguard/minio` | 무료로는 `latest`만 쓸 수 있어서 버전을 고정할 수 없다. |
   | `rustfs/rustfs`, `chrislusf/seaweedfs` | S3 호환이지만 MinIO가 아니다. CLAUDE.md 2장의 확정 스택이 바뀐다. |
 
+- **추가 확인 (2026-12-16)**
+  - 사용자가 지정한 `quay.io/minio/minio:RELEASE.2025-09-07T16-13-09Z`도 pull에 실패했다. `401 Unauthorized`.
+  - `:latest`도 같고, `https://quay.io/api/v1/repository/minio/minio` API도 401이다. 태그 문제가 아니라 저장소에 익명으로 접근할 수 없는 상태다.
+  - 이 PC에는 quay 로그인 정보가 없다.
 - **아직 하지 않은 것**
-  - `pgsty/minio`를 pull·실행하는 단계가 auto mode에서 차단됐다. 사용자 승인을 기다리는 중이다.
+  - 대체 이미지를 pull·실행하지 않았다. 사용자 결정을 기다리는 중이다.
   - `docker-compose.yml`은 아직 바꾸지 않았다.
 - **왜 MinIO 포크인가**
   - 코드는 `AssetStorage` 인터페이스 뒤에서 S3 API만 쓴다. 그래서 서버 구현이 같은 계열이면 앱과 문서를 바꿀 필요가 없다.
