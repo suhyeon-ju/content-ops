@@ -1,5 +1,6 @@
 package com.contentops.auth.config;
 
+import com.contentops.common.audit.AccessDeniedAuditor;
 import com.contentops.common.error.ErrorCode;
 import com.contentops.common.error.ErrorResponse;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -24,6 +25,7 @@ import java.nio.charset.StandardCharsets;
 public class SecurityErrorHandlers {
 
     private final ObjectMapper objectMapper;
+    private final AccessDeniedAuditor accessDeniedAuditor;
 
     public AuthenticationEntryPoint authenticationEntryPoint() {
         return (request, response, e) -> write(response, ErrorCode.UNAUTHORIZED);
@@ -32,6 +34,7 @@ public class SecurityErrorHandlers {
     public AccessDeniedHandler accessDeniedHandler() {
         return (request, response, e) -> {
             log.info("access denied uri={}", request.getRequestURI());
+            accessDeniedAuditor.record(request, "FILTER");
             write(response, ErrorCode.FORBIDDEN);
         };
     }

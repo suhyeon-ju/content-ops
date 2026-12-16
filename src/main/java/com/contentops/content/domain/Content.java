@@ -126,6 +126,13 @@ public class Content {
         this.body = generated;
     }
 
+    /** 발행. 승인(APPROVED)된 글만 전이표를 통과한다. 발행 시각은 이 전이와 함께만 기록된다. */
+    public ContentStatus publish(Instant now) {
+        ContentStatus previous = changeStatus(ContentStatus.PUBLISHED);
+        this.publishedAt = now;
+        return previous;
+    }
+
     public boolean isOwnedBy(Long memberId) {
         return creatorId.equals(memberId);
     }

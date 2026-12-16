@@ -11,14 +11,22 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 import java.util.Map;
 
 /**
- * 감사 로그 기록. Day 3 에서는 상태 전이만 기록한다(승인·반려·발행·403 은 Day 5).
+ * 감사 로그 기록(CLAUDE.md 5장 ④): 상태 전이, 승인/반려, 발행, 발행 실패, 권한 위반(403).
+ * AOP 대신 서비스에서 명시적으로 부른다 — 어떤 경로가 무엇을 남기는지 코드에서 바로 보이고, from/to 같은 도메인 값을 넣기 쉽다.
  */
 @Component
 @RequiredArgsConstructor
 public class AuditLogger {
 
     public static final String ACTION_STATUS_CHANGED = "CONTENT_STATUS_CHANGED";
+    public static final String ACTION_APPROVED = "CONTENT_APPROVED";
+    public static final String ACTION_REJECTED = "CONTENT_REJECTED";
+    public static final String ACTION_PUBLISHED = "CONTENT_PUBLISHED";
+    public static final String ACTION_PUBLISH_FAILED = "CONTENT_PUBLISH_FAILED";
+    public static final String ACTION_ACCESS_DENIED = "ACCESS_DENIED";
+
     public static final String TARGET_CONTENT = "CONTENT";
+    public static final String TARGET_API = "API";
 
     private final AuditLogRepository repository;
 
@@ -28,6 +36,16 @@ public class AuditLogger {
      */
     @Transactional(propagation = Propagation.MANDATORY)
     public void record(Long actorId, String action, String targetType, Long targetId, Map<String, Object> detail) {
+        repository.save(new AuditLog(actorId, action, targetType, targetId, detail, currentIp()));
+    }
+
+    /**
+     * 실패 기록용. 호출한 트랜잭션이 롤백돼도 이 기록은 남아야 하므로 별도 트랜잭션으로 바로 커밋한다.
+     * (발행 실패·403 은 "일어나지 않은 일"이 아니라 "시도됐다가 막힌 일"이라 롤백되면 안 된다.)
+     */
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void recordInNewTransaction(Long actorId, String action, String targetType, Long targetId,
+                                       Map<String, Object> detail) {
         repository.save(new AuditLog(actorId, action, targetType, targetId, detail, currentIp()));
     }
 

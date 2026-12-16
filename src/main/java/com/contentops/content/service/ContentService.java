@@ -73,7 +73,7 @@ public class ContentService {
         return content;
     }
 
-    private Content findOrThrow(Long id) {
+    public Content findOrThrow(Long id) {
         return contentRepository.findById(id)
                 .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "콘텐츠를 찾을 수 없습니다."));
     }

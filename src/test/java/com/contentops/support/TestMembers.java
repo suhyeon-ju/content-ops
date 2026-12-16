@@ -42,6 +42,11 @@ public class TestMembers {
         for (Long id : created) {
             authService.logout(id);
             jdbc.update("delete from audit_log where actor_id = ?", id);
+            // 워커(actor null)·다른 회원이 이 회원의 콘텐츠에 남긴 기록도 지운다
+            jdbc.update("delete from audit_log where target_type = 'CONTENT' and target_id in "
+                    + "(select id from content where creator_id = ?)", id);
+            jdbc.update("delete from review where reviewer_id = ? or content_id in "
+                    + "(select id from content where creator_id = ?)", id, id);
             jdbc.update("delete from generation_job where content_id in (select id from content where creator_id = ?)", id);
             jdbc.update("delete from content where creator_id = ?", id);
             jdbc.update("delete from member where id = ?", id);

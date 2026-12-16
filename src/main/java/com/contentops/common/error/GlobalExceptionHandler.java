@@ -1,5 +1,8 @@
 package com.contentops.common.error;
 
+import com.contentops.common.audit.AccessDeniedAuditor;
+import jakarta.servlet.http.HttpServletRequest;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.ResponseEntity;
@@ -22,11 +25,17 @@ import java.util.stream.Collectors;
  */
 @Slf4j
 @RestControllerAdvice
+@RequiredArgsConstructor
 public class GlobalExceptionHandler {
 
+    private final AccessDeniedAuditor accessDeniedAuditor;
+
     @ExceptionHandler(BusinessException.class)
-    public ResponseEntity<ErrorResponse> handleBusiness(BusinessException e) {
+    public ResponseEntity<ErrorResponse> handleBusiness(BusinessException e, HttpServletRequest request) {
         ErrorCode code = e.errorCode();
+        if (code == ErrorCode.FORBIDDEN) {
+            accessDeniedAuditor.record(request, "NOT_OWNER");
+        }
         if (code.status().is5xxServerError()) {
             log.error("business error code={}", code, e);
         } else {
@@ -56,8 +65,9 @@ public class GlobalExceptionHandler {
      * 여기서 잡지 않으면 아래 Exception 핸들러가 500 으로 바꿔 버리므로 403 으로 명시 변환한다.
      */
     @ExceptionHandler(AccessDeniedException.class)
-    public ResponseEntity<ErrorResponse> handleAccessDenied(AccessDeniedException e) {
+    public ResponseEntity<ErrorResponse> handleAccessDenied(AccessDeniedException e, HttpServletRequest request) {
         log.info("access denied: {}", e.getMessage());
+        accessDeniedAuditor.record(request, "ROLE");
         return respond(ErrorCode.FORBIDDEN, ErrorCode.FORBIDDEN.defaultMessage());
     }
 
