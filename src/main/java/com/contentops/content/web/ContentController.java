@@ -11,6 +11,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.annotation.Profile;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -29,6 +30,7 @@ import java.net.URI;
 /**
  * 권한 2겹: 역할은 @PreAuthorize 로 여기서, 소유권은 ContentService 에서 본다(엔티티를 읽어야 알 수 있으므로).
  */
+@Profile("api") // worker 파드는 같은 이미지라도 API 를 열지 않는다(health 만)
 @RestController
 @RequestMapping("/api/contents")
 @RequiredArgsConstructor

@@ -6,6 +6,7 @@ import com.contentops.job.service.JobQueryService;
 import com.contentops.job.web.dto.GenerationResponse;
 import com.contentops.job.web.dto.JobResponse;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -17,6 +18,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RestController;
 
+@Profile("api") // worker 파드는 같은 이미지라도 API 를 열지 않는다(health 만)
 @RestController
 @RequiredArgsConstructor
 public class GenerationController {

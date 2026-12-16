@@ -115,6 +115,17 @@ public class Content {
         }
     }
 
+    /**
+     * 생성 결과를 본문으로 받는다. 생성 중일 때만 가능하다 — 그 외 상태에서 덮어쓰면 검수·발행된 글이 바뀐다.
+     * 원래 본문(작성자의 메모)은 job.prompt 스냅샷에 남는다.
+     */
+    public void applyGeneratedBody(String generated) {
+        if (status != ContentStatus.GENERATING) {
+            throw new InvalidStatusTransitionException(status, ContentStatus.REVIEW_REQUESTED);
+        }
+        this.body = generated;
+    }
+
     public boolean isOwnedBy(Long memberId) {
         return creatorId.equals(memberId);
     }

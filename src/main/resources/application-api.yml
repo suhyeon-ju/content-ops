@@ -1,0 +1,6 @@
+# api 프로파일: 웹 요청(콘텐츠·검수·발행·집계)을 받는다. 컨트롤러는 @Profile("api").
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info

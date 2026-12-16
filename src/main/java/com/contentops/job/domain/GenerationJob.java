@@ -94,4 +94,59 @@ public class GenerationJob {
     public static GenerationJob queue(Long contentId, String idempotencyKey) {
         return new GenerationJob(contentId, idempotencyKey);
     }
+
+    /**
+     * 워커가 집었다. 클레임 트랜잭션이 커밋되면 status 가 RUNNING 이라 다른 워커의 클레임 조건에서 빠진다.
+     * 프롬프트는 이 시점의 스냅샷으로 남긴다 — 나중에 비용·결과를 "어떤 입력으로" 냈는지 재현할 수 있게.
+     */
+    public void markRunning(String prompt) {
+        if (status != JobStatus.QUEUED && status != JobStatus.RETRYING) {
+            throw new IllegalStateException("job " + id + " 은 " + status + " 상태라 클레임할 수 없습니다.");
+        }
+        this.status = JobStatus.RUNNING;
+        this.prompt = prompt;
+    }
+
+    public void recordSuccess(String output, int promptTokens, int completionTokens, BigDecimal costUsd, int latencyMs) {
+        requireRunning();
+        this.attempts++;
+        this.status = JobStatus.SUCCEEDED;
+        this.output = output;
+        this.promptTokens = promptTokens;
+        this.completionTokens = completionTokens;
+        this.costUsd = costUsd;
+        this.latencyMs = latencyMs;
+        this.errorCode = null;
+    }
+
+    /**
+     * 실패 기록. 재시도할 수 있고 횟수가 남았으면 RETRYING + 지수 백오프(2초, 4초), 아니면 FAILED.
+     * 바로 다시 부르지 않고 간격을 벌리는 이유: 429·일시 장애는 곧바로 재호출하면 같은 이유로 또 실패한다.
+     */
+    public void recordFailure(String errorCode, boolean retryable, Instant now) {
+        requireRunning();
+        this.attempts++;
+        this.errorCode = errorCode;
+        if (retryable && attempts < maxAttempts) {
+            this.status = JobStatus.RETRYING;
+            this.nextRetryAt = now.plusSeconds(backoffSeconds(attempts));
+        } else {
+            this.status = JobStatus.FAILED;
+        }
+    }
+
+    /** attempts 회 실패한 뒤의 대기 시간: 2^attempts 초 (1회 → 2초, 2회 → 4초). */
+    static long backoffSeconds(int attempts) {
+        return 1L << attempts;
+    }
+
+    public boolean isFailed() {
+        return status == JobStatus.FAILED;
+    }
+
+    private void requireRunning() {
+        if (status != JobStatus.RUNNING) {
+            throw new IllegalStateException("job " + id + " 은 RUNNING 이 아니라 " + status + " 입니다.");
+        }
+    }
 }

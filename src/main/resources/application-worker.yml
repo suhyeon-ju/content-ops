@@ -1,0 +1,11 @@
+# worker 프로파일: job 폴링·LLM 호출·재시도. 폴러는 @Profile("worker").
+# 웹 서버는 K8s probe 용 health 때문에 그대로 띄우되, 엔드포인트는 health 만 연다.
+server:
+  # 로컬에서 api(8080)와 동시에 띄울 수 있게 기본 포트를 다르게 둔다. K8s 에서는 파드마다 포트가 분리돼 상관없다.
+  port: ${WORKER_PORT:8081}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

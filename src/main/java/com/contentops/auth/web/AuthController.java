@@ -7,6 +7,7 @@ import com.contentops.auth.web.dto.RefreshRequest;
 import com.contentops.auth.web.dto.TokenResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.annotation.Profile;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
+@Profile("api") // worker 파드는 같은 이미지라도 API 를 열지 않는다(health 만)
 @RestController
 @RequiredArgsConstructor
 public class AuthController {

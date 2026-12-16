@@ -64,7 +64,7 @@ curl http://localhost:8080/actuator/health   # {"status":"UP"}
 
 ---
 
-## 3. 현재 저장소 상태 (2026-12-16 기준 — Day 3 완료)
+## 3. 현재 저장소 상태 (2026-12-16 기준 — Day 4 완료)
 
 이미 있는 것. **다시 만들지 말고 이어서 쓴다.** 세션별 상세 기록은 `docs/작업노트.md`, 겪은 문제는 `docs/troubleshooting.md`가 근거다.
 
@@ -82,12 +82,14 @@ curl http://localhost:8080/actuator/health   # {"status":"UP"}
 | `content/**` (Day 3) | `Content`(`changeStatus`, `@Version`, DRAFT·REJECTED만 수정), CRUD API, 상세 Redis 캐시(`ContentCacheConfig`, transactionAware) |
 | `job/**` (Day 3) | `GenerationJob`·`JobStatus`, `GenerationLock`(NX PX + Lua 비교 삭제), `GenerationRequestService`/`GenerationJobWriter`(멱등), `GET /api/jobs/{id}` |
 | `common/audit/*` (Day 3) | `AuditLogger`(MANDATORY 전파) — 현재는 상태 전이만 기록 |
-| 테스트 | Day 2까지 37개 + Day 3 27개(`ContentTest`, `ContentApiIntegrationTest`, `GenerationRequestIntegrationTest`) — **전체 64개 통과** |
+| `job/llm/*`, `job/worker/*` (Day 4) | `LlmClient`(Fake 기본/Gemini), `CostCalculator`, `JobTransactions`(claim SKIP LOCKED / complete / fail), `JobProcessor.pollOnce`, `JobPoller`(`@Profile("worker")`) |
+| 프로파일 (Day 4) | 기본 `local,api`. 컨트롤러 `@Profile("api")`. `application-api.yml`, `application-worker.yml`(8081, health만) |
+| 테스트 | Day 3까지 64개 + Day 4 12개(`GenerationJobTest`, `CostCalculatorTest`, `WorkerIntegrationTest`) — **전체 76개 통과** |
 
 **검증 상태 (사실)**
 - Day 1: postgres·redis로 Flyway 적용, `/actuator/health` 200 확인.
 - Day 2: `./gradlew test` 37개 통과, curl로 `/api/me` 401 JSON, prod 프로파일 JWT_SECRET 미설정 시 기동 실패 확인.
-- 미확인: 실제 구글 로그인 왕복(클라이언트 키 없음).
+- 미확인: 실제 구글 로그인 왕복(클라이언트 키 없음), 실제 Gemini 호출(키 없음). `app.llm.price.*`는 0(TODO, 단가 확인 필요).
 - **MinIO**: `minio/minio` pull 실패. 대체 1순위 `pgsty/minio` — 사용자 승인 대기, compose 미변경. Day 5 전에 결정.
 - 성공 응답은 래퍼(`ApiResponse`) 없이 DTO 그대로, 에러만 `ErrorResponse`로 감싼다(Day 2 결정).
 
@@ -310,7 +312,7 @@ FOR UPDATE SKIP LOCKED;
 - 완료 기준: 같은 키 재요청 시 job 1건·같은 jobId / 다른 키는 각각 job 생성 / 잘못된 전이 400 / 상세 2회 조회 시 두 번째가 캐시에서 응답 / 테스트 통과.
 - 커밋: `feat: 콘텐츠 CRUD와 생성 요청 멱등 처리(유니크+분산 락)`
 
-### Day 4 — 워커·LLM·재시도·비용
+### Day 4 — 워커·LLM·재시도·비용 (완료)
 - 범위: `@Profile("worker")` 폴러(3초, 배치 10, `FOR UPDATE SKIP LOCKED`), 클레임→RUNNING(짧은 트랜잭션)→LLM 호출(트랜잭션 밖)→결과 저장, `LlmClient` 인터페이스 + `FakeLlmClient`/`GeminiLlmClient`, 지수 백오프 재시도(2·4초, 3회)와 `FAILED`, 토큰·비용·지연 계측, `application-worker.yml`·`application-api.yml` 프로파일 파일.
 - 완료 기준: 생성 요청 후 job이 `REVIEW_REQUESTED`까지 도달(콘텐츠 상태도 함께) / 일부러 실패시켜 `RETRYING`→`FAILED` 확인 / 워커 2개 동시 실행 시 중복 처리 0건 / 토큰·비용·지연이 job에 저장 / 테스트 통과.
 - 커밋: `feat: 워커 폴링(SKIP LOCKED)과 LLM 호출 재시도·비용 계측`
