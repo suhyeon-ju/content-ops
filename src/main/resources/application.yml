@@ -60,6 +60,11 @@ app:
     secret: ${JWT_SECRET:}
     access-ttl: 30m
     refresh-ttl: 7d
+  lock:
+    # 생성 요청 분산 락 TTL. 요청 처리(트랜잭션 1회)보다 충분히 길고, 앱이 죽었을 때 오래 막히지 않을 만큼 짧게.
+    generate-ttl-ms: 10000
+  cache:
+    content-ttl-seconds: 60
 
 ---
 # local 전용. application-local.yml 은 .gitignore 대상이라 같은 파일 안에 profile 문서로 둔다.

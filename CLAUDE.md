@@ -64,7 +64,7 @@ curl http://localhost:8080/actuator/health   # {"status":"UP"}
 
 ---
 
-## 3. 현재 저장소 상태 (2026-12-16 기준 — Day 2 완료)
+## 3. 현재 저장소 상태 (2026-12-16 기준 — Day 3 완료)
 
 이미 있는 것. **다시 만들지 말고 이어서 쓴다.** 세션별 상세 기록은 `docs/작업노트.md`, 겪은 문제는 `docs/troubleshooting.md`가 근거다.
 
@@ -79,7 +79,10 @@ curl http://localhost:8080/actuator/health   # {"status":"UP"}
 | `common/error/*`, `common/web/TraceIdFilter` | `ErrorCode`·`BusinessException`·`ErrorResponse{code,message,traceId}`·`GlobalExceptionHandler`, traceId MDC |
 | `auth/**` | `Member`·`MemberRole`, JWT(access 30m / refresh 7d, Redis `refresh:{memberId}`에 jti 저장·Lua 원자 회전), `SecurityConfig`(stateless, 401·403 JSON), 구글 OAuth2(키 없으면 비활성), `/api/auth/refresh`·`/api/auth/logout`·`/api/me` |
 | `content/domain/ContentStatus.java` | 7개 상태 + 허용 전이표 |
-| 테스트 | `ContentStatusTest`(20), `GenerationJobSchemaTest`(3), `AuthIntegrationTest`·`JwtSecretPolicyTest`·`MemberServiceTest` — **전체 37개 통과** |
+| `content/**` (Day 3) | `Content`(`changeStatus`, `@Version`, DRAFT·REJECTED만 수정), CRUD API, 상세 Redis 캐시(`ContentCacheConfig`, transactionAware) |
+| `job/**` (Day 3) | `GenerationJob`·`JobStatus`, `GenerationLock`(NX PX + Lua 비교 삭제), `GenerationRequestService`/`GenerationJobWriter`(멱등), `GET /api/jobs/{id}` |
+| `common/audit/*` (Day 3) | `AuditLogger`(MANDATORY 전파) — 현재는 상태 전이만 기록 |
+| 테스트 | Day 2까지 37개 + Day 3 27개(`ContentTest`, `ContentApiIntegrationTest`, `GenerationRequestIntegrationTest`) — **전체 64개 통과** |
 
 **검증 상태 (사실)**
 - Day 1: postgres·redis로 Flyway 적용, `/actuator/health` 200 확인.
@@ -302,7 +305,7 @@ FOR UPDATE SKIP LOCKED;
 - 완료 기준: 토큰 없이 보호 API 401 / CREATOR 토큰으로 200 / REVIEWER 토큰으로 CREATOR 전용 API 403 / refresh로 access 재발급 성공 / 테스트 통과.
 - 커밋: `feat: 회원·JWT 인증과 역할 기반 접근 제어`
 
-### Day 3 — 콘텐츠 CRUD·캐시·멱등
+### Day 3 — 콘텐츠 CRUD·캐시·멱등 (완료)
 - 범위: `Content` 엔티티·리포지토리, 도메인 `changeStatus`, 콘텐츠 생성·목록(페이징·상태 필터)·상세·수정(본인만, 낙관적 락 `@Version`), Redis 캐시(상세 60초, 수정·승인·발행 시 evict), 생성 요청 API(202) + `Idempotency-Key` 유니크 + Redis 분산 락(값 비교 해제), `GET /api/jobs/{id}`.
 - 완료 기준: 같은 키 재요청 시 job 1건·같은 jobId / 다른 키는 각각 job 생성 / 잘못된 전이 400 / 상세 2회 조회 시 두 번째가 캐시에서 응답 / 테스트 통과.
 - 커밋: `feat: 콘텐츠 CRUD와 생성 요청 멱등 처리(유니크+분산 락)`
