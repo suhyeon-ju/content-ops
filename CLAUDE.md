@@ -60,7 +60,7 @@ curl http://localhost:8080/actuator/health   # {"status":"UP"}
 |---|---|---|
 | `postgres` | postgres:16-alpine | `localhost:5432`, DB/USER/PW 모두 `contentops` |
 | `redis` | redis:7-alpine | `localhost:6379`, appendonly |
-| `minio` | minio/minio | S3 API `localhost:9000`, 콘솔 `localhost:9001`, 계정 `contentops` / `contentops123` |
+| `minio` | pgsty/minio (포크) | S3 API `localhost:9000`, 콘솔 `localhost:9001`, 계정 `contentops` / `contentops123` |
 
 ---
 
