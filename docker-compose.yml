@@ -32,7 +32,9 @@ services:
       retries: 10
 
   minio:
-    image: minio/minio
+    # minio/minio·quay.io/minio/minio는 익명 pull이 막혀 있어 커뮤니티 포크로 대체한다(troubleshooting #1).
+    # 같은 minio server 바이너리라 command·env·포트는 그대로 쓴다. 태그로 버전을 고정한다.
+    image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z
     container_name: contentops-minio
     command: ["server", "/data", "--console-address", ":9001"]
     environment:

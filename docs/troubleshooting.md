@@ -5,7 +5,7 @@
 
 ---
 
-## #1 `minio/minio` 이미지를 받을 수 없음 (2026-12-15, 진행 중)
+## #1 `minio/minio` 이미지를 받을 수 없음 (2026-12-15 발견 → 2026-12-19 해결)
 
 - **증상**
   - `docker compose up -d`를 실행하면 `pull access denied for minio/minio, repository does not exist`가 난다.
@@ -27,9 +27,11 @@
   - 사용자가 지정한 `quay.io/minio/minio:RELEASE.2025-09-07T16-13-09Z`도 pull에 실패했다. `401 Unauthorized`.
   - `:latest`도 같고, `https://quay.io/api/v1/repository/minio/minio` API도 401이다. 태그 문제가 아니라 저장소에 익명으로 접근할 수 없는 상태다.
   - 이 PC에는 quay 로그인 정보가 없다.
-- **아직 하지 않은 것**
-  - 대체 이미지를 pull·실행하지 않았다. 사용자 결정을 기다리는 중이다.
-  - `docker-compose.yml`은 아직 바꾸지 않았다.
+- **해결 (2026-12-19)**
+  - 사용자 결정에 따라 `docker-compose.yml`의 minio 이미지를 `pgsty/minio:RELEASE.2026-08-04T00-00-00Z`로 바꿨다. command·env·포트·볼륨은 그대로 두었다.
+- **검증**
+  - `docker compose up -d` 후 `curl http://localhost:9000/minio/health/live`가 200을 반환했다.
+  - `./gradlew test --rerun-tasks`: 89개 통과, skipped 0. 전에 건너뛰던 실제 업로드 테스트도 통과했다(PUT 200, 신고와 다른 크기는 403).
 - **왜 MinIO 포크인가**
   - 코드는 `AssetStorage` 인터페이스 뒤에서 S3 API만 쓴다. 그래서 서버 구현이 같은 계열이면 앱과 문서를 바꿀 필요가 없다.
   - 스택을 SeaweedFS 같은 다른 제품으로 바꾸면 "왜 바꿨나"라는 설명 비용이 커진다.

@@ -64,14 +64,14 @@ curl http://localhost:8080/actuator/health   # {"status":"UP"}
 
 ---
 
-## 3. 현재 저장소 상태 (2026-12-16 기준 — Day 4 완료, Day 5 실제 업로드 검증만 남음)
+## 3. 현재 저장소 상태 (2026-12-19 기준 — Day 5 완료, 다음은 Day 6)
 
 이미 있는 것. **다시 만들지 말고 이어서 쓴다.** 세션별 상세 기록은 `docs/작업노트.md`, 겪은 문제는 `docs/troubleshooting.md`가 근거다.
 
 | 파일 | 내용 |
 |---|---|
 | `build.gradle` | Day 1 의존성 + Spring Security 계열(`security`, `oauth2-client`, `oauth2-resource-server`, `spring-security-test`). 외부 JWT 라이브러리 없음 |
-| `docker-compose.yml` | postgres·redis·minio + named volume 3개 + healthcheck (**minio 이미지 pull 실패 — 아래 참고**) |
+| `docker-compose.yml` | postgres·redis·minio(`pgsty/minio` 포크, troubleshooting #1) + named volume 3개 + healthcheck |
 | `application.yml` | DB·Redis 환경변수, `ddl-auto: validate`, `open-in-view: false`, health `show-details: when-authorized`, `app.jwt.*`, `.env` optional import, `local` 기본 프로파일 |
 | `db/migration/V1__init.sql` | 6 테이블 + 인덱스 4개 |
 | `db/migration/V2__fix_generation_job_claim_and_idempotency.sql` | `next_retry_at` NOT NULL default now(), 멱등 키 유니크를 `(content_id, idempotency_key)`로 |
@@ -87,13 +87,13 @@ curl http://localhost:8080/actuator/health   # {"status":"UP"}
 | `review/**`, `metrics/**` (Day 5) | 승인·반려(`ReviewService`, review 이력), 발행(`published_at`), 일별 비용 집계(Asia/Seoul) + V4 `idx_job_created_at` |
 | `common/audit/*` (Day 5) | 승인·반려·발행·발행 실패(REQUIRES_NEW)·403(`AccessDeniedAuditor`) 기록, `AuditLogReader` |
 | `content/asset/*` (Day 5) | AWS SDK v2 `s3` 2.61.1(사용자 승인), presigned PUT(타입·크기 서명), api 프로파일 전용 |
-| 테스트 | **89개: 88 통과 · 1 skipped(실제 업로드, MinIO 없음) · 실패 0** |
+| 테스트 | **89개 전부 통과 · skipped 0 · 실패 0** (2026-12-19, MinIO 기동 상태) |
 
 **검증 상태 (사실)**
 - Day 1: postgres·redis로 Flyway 적용, `/actuator/health` 200 확인.
 - Day 2: `./gradlew test` 37개 통과, curl로 `/api/me` 401 JSON, prod 프로파일 JWT_SECRET 미설정 시 기동 실패 확인.
 - 미확인: 실제 구글 로그인 왕복(클라이언트 키 없음), 실제 Gemini 호출(키 없음). `app.llm.price.*`는 0(TODO, 단가 확인 필요).
-- **MinIO**: `minio/minio`와 사용자가 지정한 `quay.io/minio/minio`(401) 모두 pull 실패. compose 미변경. **Day 5의 남은 기준(실제 파일 1개 업로드)은 이미지 결정 후 진행** — 후보 `pgsty/minio` 또는 quay 로그인.
+- **MinIO**: 공식 이미지 pull 실패로 `pgsty/minio:RELEASE.2026-08-04T00-00-00Z`(커뮤니티 포크)로 교체. presigned PUT 실제 업로드 200, 크기 위조 403 확인(2026-12-19).
 - 성공 응답은 래퍼(`ApiResponse`) 없이 DTO 그대로, 에러만 `ErrorResponse`로 감싼다(Day 2 결정).
 
 **패키지 구조 (예정, 이 이름을 쓴다)**
@@ -320,7 +320,7 @@ FOR UPDATE SKIP LOCKED;
 - 완료 기준: 생성 요청 후 job이 `REVIEW_REQUESTED`까지 도달(콘텐츠 상태도 함께) / 일부러 실패시켜 `RETRYING`→`FAILED` 확인 / 워커 2개 동시 실행 시 중복 처리 0건 / 토큰·비용·지연이 job에 저장 / 테스트 통과.
 - 커밋: `feat: 워커 폴링(SKIP LOCKED)과 LLM 호출 재시도·비용 계측`
 
-### Day 5 — 검수·발행·감사·자산 (실제 업로드 검증만 남음)
+### Day 5 — 검수·발행·감사·자산 (완료)
 - 범위: 승인/반려(반려 사유 필수, REVIEWER만), 발행(ADMIN만, `published_at` 기록), `audit_log` 기록(AOP 또는 서비스 명시 호출) + 조회용 내부 메서드, MinIO presigned PUT URL 발급(버킷 `contentops-assets`, 10분) + `asset` 메타 저장, 비용 집계 API(일별 토큰·비용·평균 지연·실패율), 캐시 evict 연결.
 - 완료 기준: 승인 전 발행 시도 400 / 반려 사유 없이 반려 400 / 승인→발행 흐름 성공 / presigned URL로 실제 파일 1개 업로드 후 `asset` 1건 / 집계 API가 오늘 날짜 합계 반환 / audit_log에 전이 3건 이상 / 테스트 통과.
 - 커밋: `feat: 사람 검수(HITL)·발행·감사 로그와 자산 presigned URL`
