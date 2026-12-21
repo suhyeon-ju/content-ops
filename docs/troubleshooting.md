@@ -87,3 +87,19 @@
 - **변경 후**: `when-authorized`로 바꿨다. 이제 비로그인 응답은 `{"status":"UP"}`뿐이다.
 - **이유**: K8s probe는 `status`만 보면 된다. 공격자에게 인프라 정보를 줄 이유가 없다.
 - **검증**: bootRun 후 curl을 호출해 HTTP 200 `{"status":"UP"}`를 확인했다.
+
+---
+
+## #4 Windows 체크아웃의 `gradlew`가 CRLF라 컨테이너 빌드 실패 (2026-12-21 발견·해결)
+
+- **증상**: `docker build`의 `./gradlew dependencies` 단계가 exit 127로 실패했다.
+- **원인**: Windows git(autocrlf)이 `gradlew`를 CRLF로 체크아웃했다. 리눅스 셸은 첫 줄을 `#!/bin/sh\r`로 읽고 인터프리터를 찾지 못한다. `git ls-files --eol gradlew` 결과가 `i/lf w/crlf`였다(저장소 안은 LF, 작업 트리만 CRLF).
+- **해결**: `.gitattributes`에 `gradlew text eol=lf`를 넣고 다시 체크아웃했다. Dockerfile에서 `sed`로 고치지 않은 이유는 저장소 규칙으로 고정해야 다른 PC에서도 재발하지 않기 때문이다.
+- **검증**: `w/lf` 확인 → `docker build` 성공. CI(ubuntu)도 통과했다.
+
+## #5 kind 첫 배포에서 앱 파드가 각 2회 재시작 (2026-12-21 관찰, 의도적으로 유지)
+
+- **증상**: `kubectl get pods`에서 api·worker의 RESTARTS가 2였다. 최종 상태는 모두 Running이다.
+- **원인**: 앱이 postgres보다 먼저 떠서 Flyway가 `Connection to postgres:5432 refused`로 실패했고, 프로세스가 종료됐다. K8s가 재시작했고, 그 사이 postgres가 준비돼 3번째 기동에 성공했다.
+- **판단**: K8s에는 compose의 `depends_on` 같은 기동 순서 보장이 없다. 재시작으로 수렴하는 것이 표준 동작이라 그대로 둔다. initContainer로 DB를 기다리게 할 수도 있지만, 운영에서 DB는 이미 떠 있는 관리형이라 이 문제는 kind 전용 인프라(`k8s/dev/infra.yaml`)에서만 생긴다.
+- **참고**: api 2대와 worker가 동시에 Flyway를 실행해도 PostgreSQL advisory lock 때문에 마이그레이션은 한 번만 적용된다.
