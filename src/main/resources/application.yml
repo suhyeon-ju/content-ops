@@ -48,6 +48,14 @@ management:
     health:
       # 비로그인 요청에 디스크 경로·DB·Redis 버전을 노출하지 않는다. K8s probe 는 status 만 본다.
       show-details: when-authorized
+      # K8s probe 용 /actuator/health/liveness, /readiness. (K8s 안에서는 자동으로 켜지지만 로컬·compose 에서도 같은 경로로 확인하려고 명시)
+      probes:
+        enabled: true
+      group:
+        # liveness 는 앱 자신만 본다 — DB 가 잠깐 끊겼다고 파드를 재시작하면 모든 파드가 동시에 재시작된다.
+        # readiness 는 DB·Redis 까지 본다 — 의존이 끊긴 파드에는 트래픽을 보내지 않는다.
+        readiness:
+          include: readinessState, db, redis
 
 logging:
   pattern:

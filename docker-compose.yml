@@ -46,6 +46,41 @@ services:
     volumes:
       - minio-data:/data
 
+  # --- 앱 (같은 이미지, 다른 프로파일). profiles: app 이라 기본 `docker compose up -d` 에서는 뜨지 않는다 —
+  # 로컬 bootRun(8080)·테스트와 부딪히지 않게. 띄우기: docker compose --profile app up -d --build
+  app:
+    build: .
+    image: content-ops:local
+    container_name: contentops-app
+    profiles: ["app"]
+    environment:
+      # local: compose 전용 더미 JWT·MinIO 계정을 쓴다. 실제 환경(K8s)은 prod 로 띄우고 비밀값을 Secret 으로 넣는다.
+      SPRING_PROFILES_ACTIVE: local,api
+      DB_URL: jdbc:postgresql://postgres:5432/contentops
+      REDIS_HOST: redis
+      MINIO_ENDPOINT: http://minio:9000
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      minio: { condition: service_started }
+
+  worker:
+    image: content-ops:local
+    container_name: contentops-worker
+    profiles: ["app"]
+    environment:
+      SPRING_PROFILES_ACTIVE: local,worker
+      DB_URL: jdbc:postgresql://postgres:5432/contentops
+      REDIS_HOST: redis
+    ports:
+      - "8081:8081"
+    depends_on:
+      app: { condition: service_started }   # 이미지 빌드를 app 이 한 번만 하도록
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+
 volumes:
   postgres-data:
   redis-data:

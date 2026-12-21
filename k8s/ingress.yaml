@@ -1,0 +1,15 @@
+# kind + ingress-nginx 기준. 호스트 없이 localhost:80 → api Service.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: contentops
+  namespace: contentops
+spec:
+  ingressClassName: nginx
+  rules:
+    - http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service: { name: contentops-api, port: { name: http } }

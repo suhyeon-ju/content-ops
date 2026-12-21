@@ -1,0 +1,59 @@
+# 같은 이미지, 다른 프로파일(CLAUDE.md 4장). contentops-worker = prod,worker.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: contentops-worker
+  namespace: contentops
+  labels: { app.kubernetes.io/name: contentops, app.kubernetes.io/component: worker }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app.kubernetes.io/name: contentops, app.kubernetes.io/component: worker }
+  template:
+    metadata:
+      labels: { app.kubernetes.io/name: contentops, app.kubernetes.io/component: worker }
+    spec:
+      # SIGTERM 뒤 진행 중 job 을 마칠 시간. 못 마치면 리스(app.worker.lease-seconds) 만료 후 다른 워커가 회수한다.
+      terminationGracePeriodSeconds: 60
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: app
+          # kind 는 로컬 이미지를 'kind load docker-image content-ops:local' 로 넣는다. 레지스트리에서 받지 않는다.
+          image: content-ops:local
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: prod,worker
+          envFrom:
+            - configMapRef: { name: contentops-config }
+            - secretRef: { name: contentops-secret }
+          ports:
+            - { name: http, containerPort: 8081 }
+          # 기동(Flyway 포함) 동안은 startupProbe 만 본다 — 느린 첫 기동을 liveness 가 죽이지 않게.
+          startupProbe:
+            httpGet: { path: /actuator/health/liveness, port: http }
+            periodSeconds: 5
+            failureThreshold: 30
+          livenessProbe:
+            httpGet: { path: /actuator/health/liveness, port: http }
+            periodSeconds: 10
+          readinessProbe:
+            httpGet: { path: /actuator/health/readiness, port: http }
+            periodSeconds: 5
+          resources:
+            requests: { cpu: 250m, memory: 512Mi }
+            limits: { memory: 768Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+          volumeMounts:
+            # 루트 파일시스템은 읽기 전용. 톰캣 임시 파일만 쓸 수 있게 /tmp 를 따로 준다.
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - name: tmp
+          emptyDir: {}

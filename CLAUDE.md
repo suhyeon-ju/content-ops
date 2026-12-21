@@ -64,7 +64,7 @@ curl http://localhost:8080/actuator/health   # {"status":"UP"}
 
 ---
 
-## 3. 현재 저장소 상태 (2026-12-19 기준 — Day 5 완료, 다음은 Day 6)
+## 3. 현재 저장소 상태 (2026-12-21 기준 — Day 6 진행 중: kind apply·Actions 확인 대기)
 
 이미 있는 것. **다시 만들지 말고 이어서 쓴다.** 세션별 상세 기록은 `docs/작업노트.md`, 겪은 문제는 `docs/troubleshooting.md`가 근거다.
 
@@ -88,6 +88,7 @@ curl http://localhost:8080/actuator/health   # {"status":"UP"}
 | `common/audit/*` (Day 5) | 승인·반려·발행·발행 실패(REQUIRES_NEW)·403(`AccessDeniedAuditor`) 기록, `AuditLogReader` |
 | `content/asset/*` (Day 5) | AWS SDK v2 `s3` 2.61.1(사용자 승인), presigned PUT(타입·크기 서명), api 프로파일 전용 |
 | 보강 (12-21) | 죽은 워커 job 회수: RUNNING 의 `next_retry_at`=리스 만료, `expireLease`(LEASE_EXPIRED), `ClaimedJob.attempts` 펜싱 |
+| Day 6 (진행) | `Dockerfile`(multi-stage, UID 10001), `.gitattributes`(gradlew LF), compose `app`·`worker`(`profiles: [app]`), `.github/workflows/ci.yml`, `k8s/`(+`k8s/dev/` kind 전용 인프라) |
 | 테스트 | **92개 전부 통과 · skipped 0 · 실패 0** (2026-12-21) |
 
 **검증 상태 (사실)**

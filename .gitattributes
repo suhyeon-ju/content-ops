@@ -1,0 +1,3 @@
+# 리눅스 컨테이너·CI 에서 실행되는 스크립트는 OS 와 무관하게 LF 로 체크아웃한다(CRLF 면 /bin/sh^M 로 실패).
+gradlew text eol=lf
+*.sh text eol=lf

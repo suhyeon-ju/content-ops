@@ -57,6 +57,14 @@ dependencies {
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
+// Dockerfile 이 jar 이름을 고정으로 쓰게 한다. plain jar(의존성 없는 jar)는 쓰지 않으니 만들지 않는다.
+tasks.named('bootJar') {
+    archiveFileName = 'app.jar'
+}
+tasks.named('jar') {
+    enabled = false
+}
+
 tasks.named('test') {
     useJUnitPlatform()
 }

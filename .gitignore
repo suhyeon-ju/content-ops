@@ -31,3 +31,6 @@ logs/
 
 # docker volume (compose 는 named volume 을 쓰므로 보통 생기지 않는다)
 data/
+
+# K8s 실제 Secret (샘플 secret.sample.yaml 만 커밋)
+k8s/secret.yaml

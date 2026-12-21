@@ -1,0 +1,10 @@
+# api 만 Service 로 노출한다. worker 는 요청을 받지 않고 DB 를 폴링한다(probe 는 kubelet 이 파드에 직접).
+apiVersion: v1
+kind: Service
+metadata:
+  name: contentops-api
+  namespace: contentops
+spec:
+  selector: { app.kubernetes.io/name: contentops, app.kubernetes.io/component: api }
+  ports:
+    - { name: http, port: 80, targetPort: http }
