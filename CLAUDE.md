@@ -87,7 +87,8 @@ curl http://localhost:8080/actuator/health   # {"status":"UP"}
 | `review/**`, `metrics/**` (Day 5) | 승인·반려(`ReviewService`, review 이력), 발행(`published_at`), 일별 비용 집계(Asia/Seoul) + V4 `idx_job_created_at` |
 | `common/audit/*` (Day 5) | 승인·반려·발행·발행 실패(REQUIRES_NEW)·403(`AccessDeniedAuditor`) 기록, `AuditLogReader` |
 | `content/asset/*` (Day 5) | AWS SDK v2 `s3` 2.61.1(사용자 승인), presigned PUT(타입·크기 서명), api 프로파일 전용 |
-| 테스트 | **89개 전부 통과 · skipped 0 · 실패 0** (2026-12-19, MinIO 기동 상태) |
+| 보강 (12-21) | 죽은 워커 job 회수: RUNNING 의 `next_retry_at`=리스 만료, `expireLease`(LEASE_EXPIRED), `ClaimedJob.attempts` 펜싱 |
+| 테스트 | **92개 전부 통과 · skipped 0 · 실패 0** (2026-12-21) |
 
 **검증 상태 (사실)**
 - Day 1: postgres·redis로 Flyway 적용, `/actuator/health` 200 확인.
@@ -234,7 +235,7 @@ FOR UPDATE SKIP LOCKED;
 | `app.jwt.secret` / `app.jwt.access-ttl`(30m) / `app.jwt.refresh-ttl`(7d) | JWT |
 | `app.lock.generate-ttl-ms` (10000) | 생성 요청 분산 락 TTL |
 | `app.cache.content-ttl-seconds` (60) | 콘텐츠 상세 캐시 |
-| `app.worker.poll-interval-ms` (3000) / `app.worker.batch-size` (10) | 워커 폴링 |
+| `app.worker.poll-interval-ms` (3000) / `app.worker.batch-size` (10) / `app.worker.lease-seconds` (600) | 워커 폴링·죽은 워커 회수 |
 | `app.llm.provider` (`fake` 기본, `gemini`) / `app.llm.model` / `app.llm.price.*` | LLM |
 | `app.storage.endpoint` / `app.storage.bucket` (`contentops-assets`) / `app.storage.presign-expiry-minutes` (10) | MinIO |
 

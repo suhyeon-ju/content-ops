@@ -27,6 +27,8 @@ import java.util.Objects;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class GenerationJob {
 
+    public static final String ERROR_LEASE_EXPIRED = "LEASE_EXPIRED";
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -98,13 +100,32 @@ public class GenerationJob {
     /**
      * 워커가 집었다. 클레임 트랜잭션이 커밋되면 status 가 RUNNING 이라 다른 워커의 클레임 조건에서 빠진다.
      * 프롬프트는 이 시점의 스냅샷으로 남긴다 — 나중에 비용·결과를 "어떤 입력으로" 냈는지 재현할 수 있게.
+     * RUNNING 동안 next_retry_at 은 "리스 만료 시각"이다. 워커가 죽어 결과를 못 남기면 이 시각 뒤에 회수된다.
+     * 새 컬럼 대신 이 컬럼을 쓴 이유: 회수 조회도 기존 인덱스 (status, next_retry_at) 하나로 끝난다.
      */
-    public void markRunning(String prompt) {
+    public void markRunning(String prompt, Instant leaseUntil) {
         if (status != JobStatus.QUEUED && status != JobStatus.RETRYING) {
             throw new IllegalStateException("job " + id + " 은 " + status + " 상태라 클레임할 수 없습니다.");
         }
         this.status = JobStatus.RUNNING;
         this.prompt = prompt;
+        this.nextRetryAt = Objects.requireNonNull(leaseUntil);
+    }
+
+    /**
+     * 리스가 지난 RUNNING job 회수. 이전 워커의 시도를 실패 1회로 센다(LEASE_EXPIRED, 재시도 가능).
+     * 횟수로 세는 이유: 매번 워커를 죽이는 job(예: 메모리 폭주)이 무한히 다시 집히지 않게 max_attempts 가 끊는다.
+     */
+    public void expireLease(Instant now) {
+        recordFailure(ERROR_LEASE_EXPIRED, true, now);
+    }
+
+    /**
+     * 펜싱: 클레임 당시의 attempts 와 지금이 같고 여전히 RUNNING 이어야 결과를 쓸 수 있다.
+     * 느린(죽지 않은) 워커가 리스 만료 뒤에 돌아오면 회수 때 attempts 가 이미 올라가 있어 false — 결과를 버린다.
+     */
+    public boolean isHeldBy(int claimedAttempts) {
+        return status == JobStatus.RUNNING && attempts == claimedAttempts;
     }
 
     public void recordSuccess(String output, int promptTokens, int completionTokens, BigDecimal costUsd, int latencyMs) {

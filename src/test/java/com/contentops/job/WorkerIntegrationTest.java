@@ -193,6 +193,60 @@ class WorkerIntegrationTest {
     }
 
     @Test
+    @DisplayName("워커가 클레임 후 죽으면: 리스가 지난 RUNNING job 을 회수(LEASE_EXPIRED, RETRYING)하고 다음 폴링에서 성공")
+    void 죽은_워커의_job_회수() throws Exception {
+        long contentId = createContent();
+        long jobId = requestGeneration(contentId, "key-dead-worker");
+        // 워커 A 가 집고 LLM 호출 전에 죽었다 — 결과를 남기지 않는다
+        assertThat(transactions.claim(10)).extracting(ClaimedJob::jobId).contains(jobId);
+        assertThat(secondsUntil((Timestamp) job(jobId).get("next_retry_at"))).as("리스 600초").isBetween(590L, 600L);
+
+        // 리스 전에는 회수하지 않는다(살아 있는 워커의 job 을 뺏지 않음)
+        processor.pollOnce();
+        assertThat(job(jobId).get("status")).isEqualTo("RUNNING");
+
+        makeDueNow(jobId);
+        processor.pollOnce();
+        Map<String, Object> recovered = job(jobId);
+        assertThat(recovered.get("status")).isEqualTo("RETRYING");
+        assertThat(recovered.get("attempts")).isEqualTo(1);
+        assertThat(recovered.get("error_code")).isEqualTo("LEASE_EXPIRED");
+        assertThat(contentStatus(contentId)).isEqualTo("GENERATING");
+
+        makeDueNow(jobId);
+        processor.pollOnce();
+        assertThat(job(jobId).get("status")).isEqualTo("SUCCEEDED");
+        assertThat(contentStatus(contentId)).isEqualTo("REVIEW_REQUESTED");
+    }
+
+    @Test
+    @DisplayName("펜싱: 리스가 지나 회수된 뒤 늦게 돌아온 워커의 결과·실패는 버린다 (결과 중복 저장 0건)")
+    void 늦게_돌아온_워커_펜싱() throws Exception {
+        long contentId = createContent();
+        long jobId = requestGeneration(contentId, "key-slow-worker");
+        ClaimedJob slow = transactions.claim(10).stream()
+                .filter(c -> c.jobId() == jobId).findFirst().orElseThrow();
+
+        // 느린 워커 A 가 LLM 을 기다리는 사이 리스가 지나 회수 → 워커 B 가 다시 집는다
+        makeDueNow(jobId);
+        transactions.claim(10);
+        makeDueNow(jobId);
+        ClaimedJob fresh = transactions.claim(10).stream()
+                .filter(c -> c.jobId() == jobId).findFirst().orElseThrow();
+        assertThat(fresh.attempts()).isEqualTo(slow.attempts() + 1);
+
+        assertThat(transactions.complete(slow, new LlmResult("late body", 1, 1), 99_000)).isEmpty();
+        assertThat(transactions.fail(slow, "LLM_TIMEOUT", true)).isFalse();
+        assertThat(job(jobId).get("status")).isEqualTo("RUNNING");
+        assertThat(job(jobId).get("output")).isNull();
+
+        assertThat(transactions.complete(fresh, new LlmResult("generated body", 120, 80), 100)).isPresent();
+        assertThat(job(jobId).get("status")).isEqualTo("SUCCEEDED");
+        assertThat(job(jobId).get("latency_ms")).isEqualTo(100);
+        assertThat(auditTransitions(contentId)).containsExactly("DRAFT>GENERATING", "GENERATING>REVIEW_REQUESTED");
+    }
+
+    @Test
     @DisplayName("기본 프로파일(local, api)에서는 폴러 빈이 없다 — 워커는 worker 프로파일에서만 돈다")
     void 폴러는_worker_프로파일에만() {
         assertThat(context.getBeansOfType(JobPoller.class)).isEmpty();

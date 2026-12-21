@@ -68,6 +68,8 @@ app:
   worker:
     poll-interval-ms: 3000
     batch-size: 10
+    # 워커가 죽었다고 판단하는 시간. batch-size × LLM 최대 소요(35초)보다 길어야 한다(WorkerProperties).
+    lease-seconds: 600
   storage:
     endpoint: ${MINIO_ENDPOINT:http://localhost:9000}
     bucket: contentops-assets
