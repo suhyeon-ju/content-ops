@@ -34,3 +34,6 @@ data/
 
 # K8s 실제 Secret (샘플 secret.sample.yaml 만 커밋)
 k8s/secret.yaml
+
+# 로컬 작업 지침(저장소에 추적하지 않는다)
+CLAUDE.md

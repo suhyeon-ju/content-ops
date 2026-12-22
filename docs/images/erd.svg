@@ -1,0 +1,359 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 960" width="1320" height="960" role="img" aria-labelledby="svgTitle svgDesc" font-family="'Apple SD Gothic Neo','Noto Sans CJK KR','NanumGothic','Malgun Gothic','Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+<title id="svgTitle">ContentOps ERD — member, content, generation_job, review, audit_log, asset</title><desc id="svgDesc">Flyway V1__init.sql ~ V4__job_created_at_index.sql 최종 스키마 기준 6개 테이블의 컬럼, PK/FK, UNIQUE, 인덱스와 관계</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0.6 L 9 5 L 0 9.4 z" fill="#57606a"/></marker><marker id="arrow-blue" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0.6 L 9 5 L 0 9.4 z" fill="#0969da"/></marker></defs>
+<rect id="card" x="10" y="10" width="1300" height="940" rx="20" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="40" y="52" font-size="26" fill="#1f2328" font-weight="700">ContentOps ERD</text>
+<text x="40" y="76" font-size="12" fill="#57606a">PostgreSQL 16 · Flyway V1__init.sql ~ V4__job_created_at_index.sql 최종 스키마 · main 56b3d6b (2026-12-21)</text>
+<rect id="legend" x="868" y="32" width="412" height="44" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1"/>
+<rect x="882" y="46" width="24" height="14" rx="3.5" fill="#fff8c5" stroke="#d4a72c" stroke-width="0.8"/>
+<text x="894" y="56.3" font-size="7.8" font-weight="700" fill="#7d4e00" text-anchor="middle" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace">PK</text>
+<text x="911" y="57" font-size="10" fill="#1f2328" data-in="legend">기본키</text>
+<rect x="960" y="46" width="24" height="14" rx="3.5" fill="#ddf4ff" stroke="#54aeff" stroke-width="0.8"/>
+<text x="972" y="56.3" font-size="7.8" font-weight="700" fill="#0550ae" text-anchor="middle" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace">FK</text>
+<text x="989" y="57" font-size="10" fill="#1f2328" data-in="legend">외래키</text>
+<rect x="1038" y="46" width="24" height="14" rx="3.5" fill="#fbefff" stroke="#c297ff" stroke-width="0.8"/>
+<text x="1050" y="56.3" font-size="7.8" font-weight="700" fill="#6639ba" text-anchor="middle" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace">UQ</text>
+<text x="1067" y="57" font-size="10" fill="#1f2328" data-in="legend">유니크</text>
+<text x="1125" y="57" font-size="9.6" fill="#57606a" data-in="legend">비고: NOT NULL · DEFAULT</text>
+<rect id="t-member" x="40" y="112" width="340" height="230" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.4"/>
+<path d="M 50,112 H 370 Q 380,112 380,122 V 146 H 40 V 122 Q 40,112 50,112 Z" fill="#0969da" opacity="0.13" stroke="#d0d7de" stroke-width="1.4"/>
+<rect x="40" y="112" width="5" height="34" fill="#0969da"/>
+<text x="55" y="134.5" font-size="13.5" fill="#1f2328" font-weight="700" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-member">member</text>
+<text x="368" y="134" font-size="9.4" fill="#6e7781" text-anchor="end" data-in="t-member">8 columns · V1 · V3</text>
+<line x1="41" y1="146" x2="379" y2="146" stroke="#eaeef2" stroke-width="1"/>
+<rect x="50" y="150" width="24" height="14" rx="3.5" fill="#fff8c5" stroke="#d4a72c" stroke-width="0.8"/>
+<text x="62" y="160.3" font-size="7.8" font-weight="700" fill="#7d4e00" text-anchor="middle" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace">PK</text>
+<text x="78" y="160.6" font-size="9.8" fill="#1f2328" font-weight="700" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-member">id</text>
+<text x="174" y="160.6" font-size="9.4" fill="#57606a" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-member">bigserial</text>
+<rect x="41" y="167" width="338" height="21" fill="#fbfcfd"/>
+<line x1="41" y1="167" x2="379" y2="167" stroke="#eaeef2" stroke-width="1"/>
+<text x="78" y="181.6" font-size="9.8" fill="#1f2328" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-member">email</text>
+<text x="174" y="181.6" font-size="9.4" fill="#57606a" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-member">varchar(255)</text>
+<text x="264" y="181.4" font-size="9.0" fill="#57606a" data-in="t-member">NOT NULL, UNIQUE</text>
+<line x1="41" y1="188" x2="379" y2="188" stroke="#eaeef2" stroke-width="1"/>
+<text x="78" y="202.6" font-size="9.8" fill="#1f2328" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-member">name</text>
+<text x="174" y="202.6" font-size="9.4" fill="#57606a" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-member">varchar(100)</text>
+<text x="264" y="202.4" font-size="9.0" fill="#57606a" data-in="t-member">NOT NULL</text>
+<rect x="41" y="209" width="338" height="21" fill="#fbfcfd"/>
+<line x1="41" y1="209" x2="379" y2="209" stroke="#eaeef2" stroke-width="1"/>
+<text x="78" y="223.6" font-size="9.8" fill="#1f2328" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-member">role</text>
+<text x="174" y="223.6" font-size="9.4" fill="#57606a" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-member">varchar(20)</text>
+<text x="264" y="223.4" font-size="9.0" fill="#57606a" data-in="t-member">NOT NULL = 'CREATOR'</text>
+<line x1="41" y1="230" x2="379" y2="230" stroke="#eaeef2" stroke-width="1"/>
+<text x="78" y="244.6" font-size="9.8" fill="#1f2328" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-member">provider</text>
+<text x="174" y="244.6" font-size="9.4" fill="#57606a" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-member">varchar(20)</text>
+<text x="264" y="244.4" font-size="9.0" fill="#57606a" data-in="t-member">NOT NULL = 'GOOGLE'</text>
+<rect x="41" y="251" width="338" height="21" fill="#fbfcfd"/>
+<line x1="41" y1="251" x2="379" y2="251" stroke="#eaeef2" stroke-width="1"/>
+<text x="78" y="265.6" font-size="9.8" fill="#1f2328" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-member">provider_id</text>
+<text x="174" y="265.6" font-size="9.4" fill="#57606a" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-member">varchar(100)</text>
+<text x="264" y="265.4" font-size="9.0" fill="#57606a" data-in="t-member">NULL</text>
+<line x1="41" y1="272" x2="379" y2="272" stroke="#eaeef2" stroke-width="1"/>
+<text x="78" y="286.6" font-size="9.8" fill="#1f2328" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-member">created_at</text>
+<text x="174" y="286.6" font-size="9.4" fill="#57606a" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-member">timestamptz</text>
+<text x="264" y="286.4" font-size="9.0" fill="#57606a" data-in="t-member">NOT NULL = now()</text>
+<rect x="41" y="293" width="338" height="21" fill="#fbfcfd"/>
+<line x1="41" y1="293" x2="379" y2="293" stroke="#eaeef2" stroke-width="1"/>
+<text x="78" y="307.6" font-size="9.8" fill="#1f2328" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-member">updated_at</text>
+<text x="174" y="307.6" font-size="9.4" fill="#57606a" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-member">timestamptz</text>
+<text x="264" y="307.4" font-size="9.0" fill="#57606a" data-in="t-member">NOT NULL = now()</text>
+<path d="M 41,314 H 379 V 333 Q 379,341 371,341 H 49 Q 41,341 41,333 Z" fill="#f6f8fa"/>
+<line x1="41" y1="314" x2="379" y2="314" stroke="#d0d7de" stroke-width="1"/>
+<text x="52" y="327" font-size="8.8" fill="#57606a" data-in="t-member">UNIQUE uk_member_provider (provider, provider_id) [V3]</text>
+<rect id="t-content" x="450" y="112" width="390" height="251" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.4"/>
+<path d="M 460,112 H 830 Q 840,112 840,122 V 146 H 450 V 122 Q 450,112 460,112 Z" fill="#1a7f37" opacity="0.13" stroke="#d0d7de" stroke-width="1.4"/>
+<rect x="450" y="112" width="5" height="34" fill="#1a7f37"/>
+<text x="465" y="134.5" font-size="13.5" fill="#1f2328" font-weight="700" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-content">content</text>
+<text x="828" y="134" font-size="9.4" fill="#6e7781" text-anchor="end" data-in="t-content">9 columns · V1</text>
+<line x1="451" y1="146" x2="839" y2="146" stroke="#eaeef2" stroke-width="1"/>
+<rect x="460" y="150" width="24" height="14" rx="3.5" fill="#fff8c5" stroke="#d4a72c" stroke-width="0.8"/>
+<text x="472" y="160.3" font-size="7.8" font-weight="700" fill="#7d4e00" text-anchor="middle" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace">PK</text>
+<text x="490" y="160.6" font-size="9.8" fill="#1f2328" font-weight="700" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-content">id</text>
+<text x="600" y="160.6" font-size="9.4" fill="#57606a" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-content">bigserial</text>
+<rect x="451" y="167" width="388" height="21" fill="#fbfcfd"/>
+<line x1="451" y1="167" x2="839" y2="167" stroke="#eaeef2" stroke-width="1"/>
+<text x="490" y="181.6" font-size="9.8" fill="#1f2328" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-content">title</text>
+<text x="600" y="181.6" font-size="9.4" fill="#57606a" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-content">varchar(200)</text>
+<text x="700" y="181.4" font-size="9.0" fill="#57606a" data-in="t-content">NOT NULL</text>
+<line x1="451" y1="188" x2="839" y2="188" stroke="#eaeef2" stroke-width="1"/>
+<text x="490" y="202.6" font-size="9.8" fill="#1f2328" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-content">body</text>
+<text x="600" y="202.6" font-size="9.4" fill="#57606a" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-content">text</text>
+<text x="700" y="202.4" font-size="9.0" fill="#57606a" data-in="t-content">NULL</text>
+<rect x="451" y="209" width="388" height="21" fill="#fbfcfd"/>
+<line x1="451" y1="209" x2="839" y2="209" stroke="#eaeef2" stroke-width="1"/>
+<text x="490" y="223.6" font-size="9.8" fill="#1f2328" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-content">status</text>
+<text x="600" y="223.6" font-size="9.4" fill="#57606a" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-content">varchar(30)</text>
+<text x="700" y="223.4" font-size="9.0" fill="#57606a" data-in="t-content">NOT NULL = 'DRAFT'</text>
+<line x1="451" y1="230" x2="839" y2="230" stroke="#eaeef2" stroke-width="1"/>
+<rect x="460" y="234" width="24" height="14" rx="3.5" fill="#ddf4ff" stroke="#54aeff" stroke-width="0.8"/>
+<text x="472" y="244.3" font-size="7.8" font-weight="700" fill="#0550ae" text-anchor="middle" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace">FK</text>
+<text x="490" y="244.6" font-size="9.8" fill="#1f2328" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-content">creator_id</text>
+<text x="600" y="244.6" font-size="9.4" fill="#57606a" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-content">bigint</text>
+<text x="700" y="244.4" font-size="9.0" fill="#57606a" data-in="t-content">NOT NULL</text>
+<rect x="451" y="251" width="388" height="21" fill="#fbfcfd"/>
+<line x1="451" y1="251" x2="839" y2="251" stroke="#eaeef2" stroke-width="1"/>
+<text x="490" y="265.6" font-size="9.8" fill="#1f2328" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-content">published_at</text>
+<text x="600" y="265.6" font-size="9.4" fill="#57606a" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-content">timestamptz</text>
+<text x="700" y="265.4" font-size="9.0" fill="#57606a" data-in="t-content">NULL</text>
+<line x1="451" y1="272" x2="839" y2="272" stroke="#eaeef2" stroke-width="1"/>
+<text x="490" y="286.6" font-size="9.8" fill="#1f2328" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-content">version</text>
+<text x="600" y="286.6" font-size="9.4" fill="#57606a" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-content">bigint</text>
+<text x="700" y="286.4" font-size="9.0" fill="#57606a" data-in="t-content">NOT NULL = 0 (@Version)</text>
+<rect x="451" y="293" width="388" height="21" fill="#fbfcfd"/>
+<line x1="451" y1="293" x2="839" y2="293" stroke="#eaeef2" stroke-width="1"/>
+<text x="490" y="307.6" font-size="9.8" fill="#1f2328" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-content">created_at</text>
+<text x="600" y="307.6" font-size="9.4" fill="#57606a" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-content">timestamptz</text>
+<text x="700" y="307.4" font-size="9.0" fill="#57606a" data-in="t-content">NOT NULL = now()</text>
+<line x1="451" y1="314" x2="839" y2="314" stroke="#eaeef2" stroke-width="1"/>
+<text x="490" y="328.6" font-size="9.8" fill="#1f2328" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-content">updated_at</text>
+<text x="600" y="328.6" font-size="9.4" fill="#57606a" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-content">timestamptz</text>
+<text x="700" y="328.4" font-size="9.0" fill="#57606a" data-in="t-content">NOT NULL = now()</text>
+<path d="M 451,335 H 839 V 354 Q 839,362 831,362 H 459 Q 451,362 451,354 Z" fill="#f6f8fa"/>
+<line x1="451" y1="335" x2="839" y2="335" stroke="#d0d7de" stroke-width="1"/>
+<text x="462" y="348" font-size="8.8" fill="#57606a" data-in="t-content">INDEX idx_content_status_created (status, created_at desc) [V1]</text>
+<rect id="t-asset" x="900" y="112" width="380" height="166" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.4"/>
+<path d="M 910,112 H 1270 Q 1280,112 1280,122 V 146 H 900 V 122 Q 900,112 910,112 Z" fill="#0e7490" opacity="0.13" stroke="#d0d7de" stroke-width="1.4"/>
+<rect x="900" y="112" width="5" height="34" fill="#0e7490"/>
+<text x="915" y="134.5" font-size="13.5" fill="#1f2328" font-weight="700" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-asset">asset</text>
+<text x="1268" y="134" font-size="9.4" fill="#6e7781" text-anchor="end" data-in="t-asset">6 columns · V1</text>
+<line x1="901" y1="146" x2="1279" y2="146" stroke="#eaeef2" stroke-width="1"/>
+<rect x="910" y="150" width="24" height="14" rx="3.5" fill="#fff8c5" stroke="#d4a72c" stroke-width="0.8"/>
+<text x="922" y="160.3" font-size="7.8" font-weight="700" fill="#7d4e00" text-anchor="middle" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace">PK</text>
+<text x="940" y="160.6" font-size="9.8" fill="#1f2328" font-weight="700" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-asset">id</text>
+<text x="1050" y="160.6" font-size="9.4" fill="#57606a" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-asset">bigserial</text>
+<rect x="901" y="167" width="378" height="21" fill="#fbfcfd"/>
+<line x1="901" y1="167" x2="1279" y2="167" stroke="#eaeef2" stroke-width="1"/>
+<rect x="910" y="171" width="24" height="14" rx="3.5" fill="#ddf4ff" stroke="#54aeff" stroke-width="0.8"/>
+<text x="922" y="181.3" font-size="7.8" font-weight="700" fill="#0550ae" text-anchor="middle" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace">FK</text>
+<text x="940" y="181.6" font-size="9.8" fill="#1f2328" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-asset">content_id</text>
+<text x="1050" y="181.6" font-size="9.4" fill="#57606a" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-asset">bigint</text>
+<text x="1150" y="181.4" font-size="9.0" fill="#57606a" data-in="t-asset">NOT NULL</text>
+<line x1="901" y1="188" x2="1279" y2="188" stroke="#eaeef2" stroke-width="1"/>
+<rect x="910" y="192" width="24" height="14" rx="3.5" fill="#fbefff" stroke="#c297ff" stroke-width="0.8"/>
+<text x="922" y="202.3" font-size="7.8" font-weight="700" fill="#6639ba" text-anchor="middle" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace">UQ</text>
+<text x="940" y="202.6" font-size="9.8" fill="#1f2328" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-asset">s3_key</text>
+<text x="1050" y="202.6" font-size="9.4" fill="#57606a" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-asset">varchar(500)</text>
+<text x="1150" y="202.4" font-size="9.0" fill="#57606a" data-in="t-asset">NOT NULL</text>
+<rect x="901" y="209" width="378" height="21" fill="#fbfcfd"/>
+<line x1="901" y1="209" x2="1279" y2="209" stroke="#eaeef2" stroke-width="1"/>
+<text x="940" y="223.6" font-size="9.8" fill="#1f2328" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-asset">content_type</text>
+<text x="1050" y="223.6" font-size="9.4" fill="#57606a" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-asset">varchar(100)</text>
+<text x="1150" y="223.4" font-size="9.0" fill="#57606a" data-in="t-asset">NOT NULL</text>
+<line x1="901" y1="230" x2="1279" y2="230" stroke="#eaeef2" stroke-width="1"/>
+<text x="940" y="244.6" font-size="9.8" fill="#1f2328" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-asset">bytes</text>
+<text x="1050" y="244.6" font-size="9.4" fill="#57606a" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-asset">bigint</text>
+<text x="1150" y="244.4" font-size="9.0" fill="#57606a" data-in="t-asset">NULL</text>
+<rect x="901" y="251" width="378" height="21" fill="#fbfcfd"/>
+<line x1="901" y1="251" x2="1279" y2="251" stroke="#eaeef2" stroke-width="1"/>
+<text x="940" y="265.6" font-size="9.8" fill="#1f2328" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-asset">created_at</text>
+<text x="1050" y="265.6" font-size="9.4" fill="#57606a" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-asset">timestamptz</text>
+<text x="1150" y="265.4" font-size="9.0" fill="#57606a" data-in="t-asset">NOT NULL = now()</text>
+<rect id="t-review" x="40" y="430" width="340" height="230" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.4"/>
+<path d="M 50,430 H 370 Q 380,430 380,440 V 464 H 40 V 440 Q 40,430 50,430 Z" fill="#bc4c00" opacity="0.13" stroke="#d0d7de" stroke-width="1.4"/>
+<rect x="40" y="430" width="5" height="34" fill="#bc4c00"/>
+<text x="55" y="452.5" font-size="13.5" fill="#1f2328" font-weight="700" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-review">review</text>
+<text x="368" y="452" font-size="9.4" fill="#6e7781" text-anchor="end" data-in="t-review">8 columns · V1</text>
+<line x1="41" y1="464" x2="379" y2="464" stroke="#eaeef2" stroke-width="1"/>
+<rect x="50" y="468" width="24" height="14" rx="3.5" fill="#fff8c5" stroke="#d4a72c" stroke-width="0.8"/>
+<text x="62" y="478.3" font-size="7.8" font-weight="700" fill="#7d4e00" text-anchor="middle" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace">PK</text>
+<text x="78" y="478.6" font-size="9.8" fill="#1f2328" font-weight="700" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-review">id</text>
+<text x="174" y="478.6" font-size="9.4" fill="#57606a" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-review">bigserial</text>
+<rect x="41" y="485" width="338" height="21" fill="#fbfcfd"/>
+<line x1="41" y1="485" x2="379" y2="485" stroke="#eaeef2" stroke-width="1"/>
+<rect x="50" y="489" width="24" height="14" rx="3.5" fill="#ddf4ff" stroke="#54aeff" stroke-width="0.8"/>
+<text x="62" y="499.3" font-size="7.8" font-weight="700" fill="#0550ae" text-anchor="middle" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace">FK</text>
+<text x="78" y="499.6" font-size="9.8" fill="#1f2328" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-review">content_id</text>
+<text x="174" y="499.6" font-size="9.4" fill="#57606a" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-review">bigint</text>
+<text x="264" y="499.4" font-size="9.0" fill="#57606a" data-in="t-review">NOT NULL</text>
+<line x1="41" y1="506" x2="379" y2="506" stroke="#eaeef2" stroke-width="1"/>
+<rect x="50" y="510" width="24" height="14" rx="3.5" fill="#ddf4ff" stroke="#54aeff" stroke-width="0.8"/>
+<text x="62" y="520.3" font-size="7.8" font-weight="700" fill="#0550ae" text-anchor="middle" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace">FK</text>
+<text x="78" y="520.6" font-size="9.8" fill="#1f2328" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-review">reviewer_id</text>
+<text x="174" y="520.6" font-size="9.4" fill="#57606a" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-review">bigint</text>
+<text x="264" y="520.4" font-size="9.0" fill="#57606a" data-in="t-review">NOT NULL</text>
+<rect x="41" y="527" width="338" height="21" fill="#fbfcfd"/>
+<line x1="41" y1="527" x2="379" y2="527" stroke="#eaeef2" stroke-width="1"/>
+<text x="78" y="541.6" font-size="9.8" fill="#1f2328" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-review">action</text>
+<text x="174" y="541.6" font-size="9.4" fill="#57606a" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-review">varchar(20)</text>
+<text x="264" y="541.4" font-size="9.0" fill="#57606a" data-in="t-review">NOT NULL</text>
+<line x1="41" y1="548" x2="379" y2="548" stroke="#eaeef2" stroke-width="1"/>
+<text x="78" y="562.6" font-size="9.8" fill="#1f2328" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-review">comment</text>
+<text x="174" y="562.6" font-size="9.4" fill="#57606a" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-review">varchar(1000)</text>
+<text x="264" y="562.4" font-size="9.0" fill="#57606a" data-in="t-review">NULL</text>
+<rect x="41" y="569" width="338" height="21" fill="#fbfcfd"/>
+<line x1="41" y1="569" x2="379" y2="569" stroke="#eaeef2" stroke-width="1"/>
+<text x="78" y="583.6" font-size="9.8" fill="#1f2328" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-review">from_status</text>
+<text x="174" y="583.6" font-size="9.4" fill="#57606a" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-review">varchar(30)</text>
+<text x="264" y="583.4" font-size="9.0" fill="#57606a" data-in="t-review">NOT NULL</text>
+<line x1="41" y1="590" x2="379" y2="590" stroke="#eaeef2" stroke-width="1"/>
+<text x="78" y="604.6" font-size="9.8" fill="#1f2328" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-review">to_status</text>
+<text x="174" y="604.6" font-size="9.4" fill="#57606a" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-review">varchar(30)</text>
+<text x="264" y="604.4" font-size="9.0" fill="#57606a" data-in="t-review">NOT NULL</text>
+<rect x="41" y="611" width="338" height="21" fill="#fbfcfd"/>
+<line x1="41" y1="611" x2="379" y2="611" stroke="#eaeef2" stroke-width="1"/>
+<text x="78" y="625.6" font-size="9.8" fill="#1f2328" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-review">created_at</text>
+<text x="174" y="625.6" font-size="9.4" fill="#57606a" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-review">timestamptz</text>
+<text x="264" y="625.4" font-size="9.0" fill="#57606a" data-in="t-review">NOT NULL = now()</text>
+<path d="M 41,632 H 379 V 651 Q 379,659 371,659 H 49 Q 41,659 41,651 Z" fill="#f6f8fa"/>
+<line x1="41" y1="632" x2="379" y2="632" stroke="#d0d7de" stroke-width="1"/>
+<text x="52" y="645" font-size="8.8" fill="#57606a" data-in="t-review">INDEX idx_review_content (content_id) [V1]</text>
+<rect id="t-job" x="450" y="430" width="390" height="424" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.4"/>
+<path d="M 460,430 H 830 Q 840,430 840,440 V 464 H 450 V 440 Q 450,430 460,430 Z" fill="#8250df" opacity="0.13" stroke="#d0d7de" stroke-width="1.4"/>
+<rect x="450" y="430" width="5" height="34" fill="#8250df"/>
+<text x="465" y="452.5" font-size="13.5" fill="#1f2328" font-weight="700" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-job">generation_job</text>
+<text x="828" y="452" font-size="9.4" fill="#6e7781" text-anchor="end" data-in="t-job">16 columns · V1 · V2</text>
+<line x1="451" y1="464" x2="839" y2="464" stroke="#eaeef2" stroke-width="1"/>
+<rect x="460" y="468" width="24" height="14" rx="3.5" fill="#fff8c5" stroke="#d4a72c" stroke-width="0.8"/>
+<text x="472" y="478.3" font-size="7.8" font-weight="700" fill="#7d4e00" text-anchor="middle" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace">PK</text>
+<text x="490" y="478.6" font-size="9.8" fill="#1f2328" font-weight="700" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-job">id</text>
+<text x="600" y="478.6" font-size="9.4" fill="#57606a" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-job">bigserial</text>
+<rect x="451" y="485" width="388" height="21" fill="#fbfcfd"/>
+<line x1="451" y1="485" x2="839" y2="485" stroke="#eaeef2" stroke-width="1"/>
+<rect x="460" y="489" width="24" height="14" rx="3.5" fill="#ddf4ff" stroke="#54aeff" stroke-width="0.8"/>
+<text x="472" y="499.3" font-size="7.8" font-weight="700" fill="#0550ae" text-anchor="middle" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace">FK</text>
+<text x="490" y="499.6" font-size="9.8" fill="#1f2328" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-job">content_id</text>
+<text x="600" y="499.6" font-size="9.4" fill="#57606a" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-job">bigint</text>
+<text x="700" y="499.4" font-size="9.0" fill="#57606a" data-in="t-job">NOT NULL</text>
+<line x1="451" y1="506" x2="839" y2="506" stroke="#eaeef2" stroke-width="1"/>
+<rect x="460" y="510" width="24" height="14" rx="3.5" fill="#fbefff" stroke="#c297ff" stroke-width="0.8"/>
+<text x="472" y="520.3" font-size="7.8" font-weight="700" fill="#6639ba" text-anchor="middle" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace">UQ</text>
+<text x="490" y="520.6" font-size="9.8" fill="#1f2328" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-job">idempotency_key</text>
+<text x="600" y="520.6" font-size="9.4" fill="#57606a" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-job">varchar(100)</text>
+<text x="700" y="520.4" font-size="9.0" fill="#57606a" data-in="t-job">NOT NULL</text>
+<rect x="451" y="527" width="388" height="21" fill="#fbfcfd"/>
+<line x1="451" y1="527" x2="839" y2="527" stroke="#eaeef2" stroke-width="1"/>
+<text x="490" y="541.6" font-size="9.8" fill="#1f2328" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-job">status</text>
+<text x="600" y="541.6" font-size="9.4" fill="#57606a" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-job">varchar(30)</text>
+<text x="700" y="541.4" font-size="9.0" fill="#57606a" data-in="t-job">NOT NULL = 'QUEUED'</text>
+<line x1="451" y1="548" x2="839" y2="548" stroke="#eaeef2" stroke-width="1"/>
+<text x="490" y="562.6" font-size="9.8" fill="#1f2328" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-job">attempts</text>
+<text x="600" y="562.6" font-size="9.4" fill="#57606a" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-job">int</text>
+<text x="700" y="562.4" font-size="9.0" fill="#57606a" data-in="t-job">NOT NULL = 0</text>
+<rect x="451" y="569" width="388" height="21" fill="#fbfcfd"/>
+<line x1="451" y1="569" x2="839" y2="569" stroke="#eaeef2" stroke-width="1"/>
+<text x="490" y="583.6" font-size="9.8" fill="#1f2328" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-job">max_attempts</text>
+<text x="600" y="583.6" font-size="9.4" fill="#57606a" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-job">int</text>
+<text x="700" y="583.4" font-size="9.0" fill="#57606a" data-in="t-job">NOT NULL = 3</text>
+<line x1="451" y1="590" x2="839" y2="590" stroke="#eaeef2" stroke-width="1"/>
+<text x="490" y="604.6" font-size="9.8" fill="#1f2328" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-job">prompt</text>
+<text x="600" y="604.6" font-size="9.4" fill="#57606a" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-job">text</text>
+<text x="700" y="604.4" font-size="9.0" fill="#57606a" data-in="t-job">NULL</text>
+<rect x="451" y="611" width="388" height="21" fill="#fbfcfd"/>
+<line x1="451" y1="611" x2="839" y2="611" stroke="#eaeef2" stroke-width="1"/>
+<text x="490" y="625.6" font-size="9.8" fill="#1f2328" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-job">output</text>
+<text x="600" y="625.6" font-size="9.4" fill="#57606a" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-job">text</text>
+<text x="700" y="625.4" font-size="9.0" fill="#57606a" data-in="t-job">NULL</text>
+<line x1="451" y1="632" x2="839" y2="632" stroke="#eaeef2" stroke-width="1"/>
+<text x="490" y="646.6" font-size="9.8" fill="#1f2328" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-job">prompt_tokens</text>
+<text x="600" y="646.6" font-size="9.4" fill="#57606a" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-job">int</text>
+<text x="700" y="646.4" font-size="9.0" fill="#57606a" data-in="t-job">NULL</text>
+<rect x="451" y="653" width="388" height="21" fill="#fbfcfd"/>
+<line x1="451" y1="653" x2="839" y2="653" stroke="#eaeef2" stroke-width="1"/>
+<text x="490" y="667.6" font-size="9.8" fill="#1f2328" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-job">completion_tokens</text>
+<text x="600" y="667.6" font-size="9.4" fill="#57606a" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-job">int</text>
+<text x="700" y="667.4" font-size="9.0" fill="#57606a" data-in="t-job">NULL</text>
+<line x1="451" y1="674" x2="839" y2="674" stroke="#eaeef2" stroke-width="1"/>
+<text x="490" y="688.6" font-size="9.8" fill="#1f2328" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-job">cost_usd</text>
+<text x="600" y="688.6" font-size="9.4" fill="#57606a" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-job">numeric(12,6)</text>
+<text x="700" y="688.4" font-size="9.0" fill="#57606a" data-in="t-job">NULL</text>
+<rect x="451" y="695" width="388" height="21" fill="#fbfcfd"/>
+<line x1="451" y1="695" x2="839" y2="695" stroke="#eaeef2" stroke-width="1"/>
+<text x="490" y="709.6" font-size="9.8" fill="#1f2328" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-job">latency_ms</text>
+<text x="600" y="709.6" font-size="9.4" fill="#57606a" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-job">int</text>
+<text x="700" y="709.4" font-size="9.0" fill="#57606a" data-in="t-job">NULL</text>
+<line x1="451" y1="716" x2="839" y2="716" stroke="#eaeef2" stroke-width="1"/>
+<text x="490" y="730.6" font-size="9.8" fill="#1f2328" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-job">error_code</text>
+<text x="600" y="730.6" font-size="9.4" fill="#57606a" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-job">varchar(50)</text>
+<text x="700" y="730.4" font-size="9.0" fill="#57606a" data-in="t-job">NULL</text>
+<rect x="451" y="737" width="388" height="21" fill="#fbfcfd"/>
+<line x1="451" y1="737" x2="839" y2="737" stroke="#eaeef2" stroke-width="1"/>
+<text x="490" y="751.6" font-size="9.8" fill="#1f2328" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-job">next_retry_at</text>
+<text x="600" y="751.6" font-size="9.4" fill="#57606a" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-job">timestamptz</text>
+<text x="700" y="751.4" font-size="9.0" fill="#57606a" data-in="t-job">NOT NULL = now() [V2]</text>
+<line x1="451" y1="758" x2="839" y2="758" stroke="#eaeef2" stroke-width="1"/>
+<text x="490" y="772.6" font-size="9.8" fill="#1f2328" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-job">created_at</text>
+<text x="600" y="772.6" font-size="9.4" fill="#57606a" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-job">timestamptz</text>
+<text x="700" y="772.4" font-size="9.0" fill="#57606a" data-in="t-job">NOT NULL = now()</text>
+<rect x="451" y="779" width="388" height="21" fill="#fbfcfd"/>
+<line x1="451" y1="779" x2="839" y2="779" stroke="#eaeef2" stroke-width="1"/>
+<text x="490" y="793.6" font-size="9.8" fill="#1f2328" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-job">updated_at</text>
+<text x="600" y="793.6" font-size="9.4" fill="#57606a" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-job">timestamptz</text>
+<text x="700" y="793.4" font-size="9.0" fill="#57606a" data-in="t-job">NOT NULL = now()</text>
+<path d="M 451,800 H 839 V 845 Q 839,853 831,853 H 459 Q 451,853 451,845 Z" fill="#f6f8fa"/>
+<line x1="451" y1="800" x2="839" y2="800" stroke="#d0d7de" stroke-width="1"/>
+<text x="462" y="813" font-size="8.8" fill="#57606a" data-in="t-job">UNIQUE uk_job_content_idempotency (content_id, idempotency_key) [V2]</text>
+<text x="462" y="826" font-size="8.8" fill="#57606a" data-in="t-job">INDEX idx_job_status_next_retry (status, next_retry_at) [V1]</text>
+<text x="462" y="839" font-size="8.8" fill="#57606a" data-in="t-job">INDEX idx_job_created_at (created_at) [V4]</text>
+<rect id="t-audit" x="900" y="340" width="380" height="230" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.4"/>
+<path d="M 910,340 H 1270 Q 1280,340 1280,350 V 374 H 900 V 350 Q 900,340 910,340 Z" fill="#57606a" opacity="0.13" stroke="#d0d7de" stroke-width="1.4"/>
+<rect x="900" y="340" width="5" height="34" fill="#57606a"/>
+<text x="915" y="362.5" font-size="13.5" fill="#1f2328" font-weight="700" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-audit">audit_log</text>
+<text x="1268" y="362" font-size="9.4" fill="#6e7781" text-anchor="end" data-in="t-audit">8 columns · V1</text>
+<line x1="901" y1="374" x2="1279" y2="374" stroke="#eaeef2" stroke-width="1"/>
+<rect x="910" y="378" width="24" height="14" rx="3.5" fill="#fff8c5" stroke="#d4a72c" stroke-width="0.8"/>
+<text x="922" y="388.3" font-size="7.8" font-weight="700" fill="#7d4e00" text-anchor="middle" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace">PK</text>
+<text x="940" y="388.6" font-size="9.8" fill="#1f2328" font-weight="700" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-audit">id</text>
+<text x="1050" y="388.6" font-size="9.4" fill="#57606a" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-audit">bigserial</text>
+<rect x="901" y="395" width="378" height="21" fill="#fbfcfd"/>
+<line x1="901" y1="395" x2="1279" y2="395" stroke="#eaeef2" stroke-width="1"/>
+<text x="940" y="409.6" font-size="9.8" fill="#1f2328" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-audit">actor_id</text>
+<text x="1050" y="409.6" font-size="9.4" fill="#57606a" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-audit">bigint</text>
+<text x="1150" y="409.4" font-size="9.0" fill="#57606a" data-in="t-audit">NULL (member.id)</text>
+<line x1="901" y1="416" x2="1279" y2="416" stroke="#eaeef2" stroke-width="1"/>
+<text x="940" y="430.6" font-size="9.8" fill="#1f2328" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-audit">action</text>
+<text x="1050" y="430.6" font-size="9.4" fill="#57606a" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-audit">varchar(50)</text>
+<text x="1150" y="430.4" font-size="9.0" fill="#57606a" data-in="t-audit">NOT NULL</text>
+<rect x="901" y="437" width="378" height="21" fill="#fbfcfd"/>
+<line x1="901" y1="437" x2="1279" y2="437" stroke="#eaeef2" stroke-width="1"/>
+<text x="940" y="451.6" font-size="9.8" fill="#1f2328" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-audit">target_type</text>
+<text x="1050" y="451.6" font-size="9.4" fill="#57606a" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-audit">varchar(30)</text>
+<text x="1150" y="451.4" font-size="9.0" fill="#57606a" data-in="t-audit">NOT NULL</text>
+<line x1="901" y1="458" x2="1279" y2="458" stroke="#eaeef2" stroke-width="1"/>
+<text x="940" y="472.6" font-size="9.8" fill="#1f2328" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-audit">target_id</text>
+<text x="1050" y="472.6" font-size="9.4" fill="#57606a" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-audit">bigint</text>
+<text x="1150" y="472.4" font-size="9.0" fill="#57606a" data-in="t-audit">NULL</text>
+<rect x="901" y="479" width="378" height="21" fill="#fbfcfd"/>
+<line x1="901" y1="479" x2="1279" y2="479" stroke="#eaeef2" stroke-width="1"/>
+<text x="940" y="493.6" font-size="9.8" fill="#1f2328" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-audit">detail</text>
+<text x="1050" y="493.6" font-size="9.4" fill="#57606a" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-audit">jsonb</text>
+<text x="1150" y="493.4" font-size="9.0" fill="#57606a" data-in="t-audit">NULL</text>
+<line x1="901" y1="500" x2="1279" y2="500" stroke="#eaeef2" stroke-width="1"/>
+<text x="940" y="514.6" font-size="9.8" fill="#1f2328" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-audit">ip</text>
+<text x="1050" y="514.6" font-size="9.4" fill="#57606a" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-audit">varchar(45)</text>
+<text x="1150" y="514.4" font-size="9.0" fill="#57606a" data-in="t-audit">NULL</text>
+<rect x="901" y="521" width="378" height="21" fill="#fbfcfd"/>
+<line x1="901" y1="521" x2="1279" y2="521" stroke="#eaeef2" stroke-width="1"/>
+<text x="940" y="535.6" font-size="9.8" fill="#1f2328" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-audit">created_at</text>
+<text x="1050" y="535.6" font-size="9.4" fill="#57606a" font-family="'SFMono-Regular',Consolas,'Noto Sans Mono CJK KR','Liberation Mono',Menlo,monospace" data-in="t-audit">timestamptz</text>
+<text x="1150" y="535.4" font-size="9.0" fill="#57606a" data-in="t-audit">NOT NULL = now()</text>
+<path d="M 901,542 H 1279 V 561 Q 1279,569 1271,569 H 909 Q 901,569 901,561 Z" fill="#f6f8fa"/>
+<line x1="901" y1="542" x2="1279" y2="542" stroke="#d0d7de" stroke-width="1"/>
+<text x="912" y="555" font-size="8.8" fill="#57606a" data-in="t-audit">INDEX idx_audit_created (created_at) [V1]</text>
+<rect id="notes" x="900" y="604" width="380" height="250" rx="10" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.2"/>
+<text x="916" y="628" font-size="12" fill="#1f2328" font-weight="700" data-in="notes">제약 · 인덱스 · 관계 요약</text>
+<text x="916" y="648" font-size="9.2" fill="#57606a" data-in="notes">테이블 6개 + flyway_schema_history · ddl-auto: validate</text>
+<text x="916" y="668" font-size="9.2" fill="#1f2328" font-weight="700" data-in="notes">UNIQUE</text>
+<text x="916" y="683" font-size="9.2" fill="#57606a" data-in="notes">· member (email) · asset (s3_key)</text>
+<text x="916" y="698" font-size="9.2" fill="#57606a" data-in="notes">· member (provider, provider_id) [V3]</text>
+<text x="916" y="713" font-size="9.2" fill="#57606a" data-in="notes">· generation_job (content_id, idempotency_key) [V2]</text>
+<text x="916" y="733" font-size="9.2" fill="#1f2328" font-weight="700" data-in="notes">INDEX (총 5개)</text>
+<text x="916" y="748" font-size="9.2" fill="#57606a" data-in="notes">· content (status, created_at desc) [V1]</text>
+<text x="916" y="763" font-size="9.2" fill="#57606a" data-in="notes">· generation_job (status, next_retry_at) [V1]</text>
+<text x="916" y="778" font-size="9.2" fill="#57606a" data-in="notes">· generation_job (created_at) [V4]</text>
+<text x="916" y="793" font-size="9.2" fill="#57606a" data-in="notes">· review (content_id) · audit_log (created_at) [V1]</text>
+<text x="916" y="813" font-size="9.2" fill="#57606a" data-in="notes">FK 5개 — 화살표 5개 (content.creator_id,</text>
+<text x="916" y="828" font-size="9.2" fill="#57606a" data-in="notes">generation_job.content_id, review.content_id·reviewer_id, asset.content_id)</text>
+<text x="916" y="843" font-size="9.2" fill="#6e7781" data-in="notes">audit_log.actor_id → member.id 는 논리 참조 (FK 제약 없음)</text>
+<line x1="380" y1="238" x2="448" y2="238" stroke="#8c959f" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="415" y="230" font-size="8.6" fill="#57606a" text-anchor="middle" style="paint-order:stroke;stroke:#ffffff;stroke-width:3.5px;stroke-linejoin:round">1 : N</text>
+<line x1="600" y1="365" x2="600" y2="428" stroke="#8c959f" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="608" y="400" font-size="8.6" fill="#57606a" style="paint-order:stroke;stroke:#ffffff;stroke-width:3.5px;stroke-linejoin:round">1 : N · content_id</text>
+<line x1="840" y1="178" x2="898" y2="178" stroke="#8c959f" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="870" y="171" font-size="8.6" fill="#57606a" text-anchor="middle" style="paint-order:stroke;stroke:#ffffff;stroke-width:3.5px;stroke-linejoin:round">1 : N</text>
+<line x1="130" y1="344" x2="130" y2="428" stroke="#8c959f" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="138" y="377" font-size="8.6" fill="#57606a" style="paint-order:stroke;stroke:#ffffff;stroke-width:3.5px;stroke-linejoin:round">1 : N · reviewer_id</text>
+<path d="M500,365 V395 H300 V428" fill="none" stroke="#8c959f" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<text x="400" y="389" font-size="8.6" fill="#57606a" text-anchor="middle" style="paint-order:stroke;stroke:#ffffff;stroke-width:3.5px;stroke-linejoin:round">content_id</text>
+<text x="40" y="898" font-size="9.2" fill="#57606a">content.status = ContentStatus 7개 (DRAFT · GENERATING · REVIEW_REQUESTED · APPROVED · PUBLISHED · FAILED · REJECTED) · generation_job.status = JobStatus 5개 (QUEUED · RUNNING · RETRYING · SUCCEEDED · FAILED)</text>
+<text x="40" y="916" font-size="9.2" fill="#6e7781">기준: main 56b3d6b (2026-12-21) · V1__init.sql / V2__fix_generation_job_claim_and_idempotency.sql / V3__member_provider_unique.sql / V4__job_created_at_index.sql</text>
+</svg>
