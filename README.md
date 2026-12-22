@@ -13,7 +13,7 @@ Spring Boot 3.5 / Java 17 / PostgreSQL 16 / Redis 7 / MinIO(S3 호환) / Docker 
 ![Tests](https://img.shields.io/badge/tests-92_passed-1a7f37?style=flat-square)
 [![CI](https://github.com/suhyeon-ju/content-ops/actions/workflows/ci.yml/badge.svg)](https://github.com/suhyeon-ju/content-ops/actions/workflows/ci.yml)
 
-> 개인 프로젝트 · 기준 `main` `56b3d6b` (2026-12-21) · Day 6 완료, Day 7 예정
+> 개인 프로젝트 · 기준 `main` `56b3d6b` (2026-12-21)
 
 ---
 
@@ -95,7 +95,7 @@ DRAFT ──generate──▶ GENERATING ──success──▶ REVIEW_REQUESTED
 
 | # | 증상 | 원인 → 해결 | 확인 |
 |---|---|---|---|
-| [#1](docs/troubleshooting.md) | `minio/minio`·`quay.io/minio/minio` 이미지 pull 실패(미존재·401) | 공식 저장소 익명 접근 불가 → 커뮤니티 포크 `pgsty/minio:RELEASE.2026-08-04T00-00-00Z`로 교체. command·env·포트는 그대로 | MinIO health 200, 실제 presigned 업로드 테스트 통과(89개, skipped 0) |
+| [#1](docs/troubleshooting.md) | `minio/minio`·`quay.io/minio/minio` 이미지 pull 실패(미존재·401) | 공식 저장소 익명 접근 불가 → 커뮤니티 포크 `pgsty/minio:RELEASE.2026-08-04T00-00-00Z`로 교체. command·env·포트는 그대로 | MinIO health 200, 실제 presigned 업로드 테스트 통과(당시 89개, skipped 0) |
 | [#2](docs/troubleshooting.md) | `next_retry_at`이 NULL인 QUEUED job이 영원히 안 집힘 | V1 컬럼이 NULL 허용·기본값 없음 → `NULL <= now()`는 참이 아님. V2에서 `DEFAULT now()` + `NOT NULL` | `GenerationJobSchemaTest` |
 | [#3](docs/troubleshooting.md) | 다른 콘텐츠가 같은 `Idempotency-Key`를 보내면 유니크 위반 | 테이블 전역 unique → 남의 `jobId`를 돌려주는 위험. V2에서 `(content_id, idempotency_key)` 복합 unique로 좁힘 | `GenerationJobSchemaTest` (같은 콘텐츠+같은 키 위반, 다른 콘텐츠+같은 키 각각 생성) |
 | [#4](docs/troubleshooting.md) | Windows 체크아웃의 `gradlew`가 CRLF라 컨테이너 빌드가 exit 127 | `.gitattributes`에 `gradlew text eol=lf`를 넣어 저장소 규칙으로 고정 | `docker build` 성공, CI(ubuntu) 통과 |
@@ -105,11 +105,11 @@ DRAFT ──generate──▶ GENERATING ──success──▶ REVIEW_REQUESTED
 
 ---
 
-## 구현 현황 (Day 1~6)
+## 구현 현황
 
-| Day | 내용 | 누적 테스트 |
+| 단계 | 내용 | 누적 테스트 |
 |---|---|---|
-| **Day 1** 뼈대 | Gradle·Spring Boot 3.5.16·Java 17, docker compose(postgres·redis·minio), Flyway V1(6 테이블·인덱스 4개), `ContentStatus` 7상태 전이표 | 20 통과 |
+| **Day 1** 기반 구성 | Gradle·Spring Boot 3.5.16·Java 17, docker compose(postgres·redis·minio), Flyway V1(6 테이블·인덱스 4개), `ContentStatus` 7상태 전이표 | 20 통과 |
 | **Day 2** 회원·인증 | `Member`, JWT(access 30분 / refresh 7일, Redis `jti` 원자 회전), stateless Security, 구글 OAuth2(키 없으면 비활성), 에러 규약 `{code, message, traceId}`, V3 | 37 통과 |
 | **Day 3** 콘텐츠·캐시·멱등 | `Content` CRUD, `@Version` 낙관적 락, 상세 Redis 캐시 60초, 생성 요청 `202` + `Idempotency-Key` + Redis 락, `GET /api/jobs/{id}`, `AuditLogger` | 64 통과 |
 | **Day 4** 워커·LLM·재시도·비용 | `JobPoller`(`@Profile("worker")`, 3초·배치 10), `JobTransactions` claim/complete/fail, `LlmClient`(Fake/Gemini), 지수 백오프 재시도, `CostCalculator` | 76 통과 |
@@ -120,17 +120,6 @@ DRAFT ──generate──▶ GENERATING ──success──▶ REVIEW_REQUESTED
 - 2026-12-21: 죽은 워커 회수(리스) + `attempts` 펜싱 보강, 92개 통과 — `docs/작업노트.md`
 - 2026-12-21: GitHub Actions run `50821274427` — test ✓ · docker ✓
 - kind 클러스터 `contentops`(kind v0.33.0, k8s v1.37.0): 파드 6개 Running(api 2 · worker 1 · postgres · redis · minio), `http://localhost/actuator/health` 200, `/api/me` 401
-
-### 아직 안 한 것 (Day 7 예정)
-
-- **부하·동시성 검증과 수치**: 100스레드 동시성 테스트(같은 키 100건 → job 1건, 다른 키 100건 → 워커 2대 중복 0건)와 측정값 기록은 **아직 안 했다. 수치를 지어내지 않는다.**
-- **문서**: ADR `0001~0003`, OpenAPI(springdoc) 또는 `docs/api.md`
-- **관리자 데모 UI**: 없음. API로만 동작한다.
-- **외부 공개 배포 URL**: 없음. 로컬 kind 클러스터 검증까지만 했다.
-- **실제 구글 로그인 왕복**: 클라이언트 키가 없어 미검증. 키를 넣으면 켜진다.
-- **실제 Gemini 호출**: 키가 없어 미검증. 기본은 `FakeLlmClient`이고 단가(`app.llm.price.*`)는 TODO·0이다.
-- **업로드 완료 확인 단계**: presign 시점에 `asset` 행을 저장하며, 업로드 완료 여부를 확인하는 콜백·HEAD는 없다.
-- **kind 내부 생성→워커 처리 왕복**: 토큰 발급 경로가 구글 로그인뿐이라 클러스터 안에서는 생략했다. Day 7에서 로컬로 함께 측정한다.
 
 ---
 
@@ -260,14 +249,21 @@ curl http://localhost/actuator/health
 - [docs/작업노트.md](docs/작업노트.md) — Day 1~6 구현·검증 기록, 그날 확인한 것과 못 한 것
 - [docs/troubleshooting.md](docs/troubleshooting.md) — 트러블슈팅 #1~#5 (증상 → 원인 → 해결 → 왜 이 방법인가 → 검증)
 
-## 하지 않은 것
+## 향후 계획 및 범위 외
 
-- 프론트엔드·관리자 웹 UI (HTTP API만 있다)
-- Swagger UI·OpenAPI 문서 (Day 7 예정)
-- 부하테스트·동시성 검증 수치 (Day 7 예정 — 아직 측정하지 않았다)
-- 외부 공개 배포 URL·운영 배포 자동화(ArgoCD) — kind 로컬 검증까지만
+### 향후 계획 (Day 7 예정)
+
+- **부하·동시성 검증**: 100스레드 동시성 테스트(같은 키 100건 → job 1건, 다른 키 100건 → 워커 2대 중복 0건)와 측정값 기록. 아직 측정하지 않았다.
+- **문서**: ADR `0001~0003`, OpenAPI(springdoc) 또는 `docs/api.md` — Swagger UI·OpenAPI 문서는 아직 없다.
+- **업로드 완료 확인 단계**: presign 시점에 `asset` 행을 저장하며, 업로드 완료 여부를 확인하는 콜백·HEAD는 아직 없다.
+- **kind 내부 생성→워커 처리 왕복**: 토큰 발급 경로가 구글 로그인뿐이라 클러스터 안에서는 생략했다. Day 7에서 로컬로 함께 측정한다.
+- **실제 외부 연동 검증**: 실제 구글 로그인 왕복과 실제 Gemini 호출은 키가 없어 미검증이다. 구글은 클라이언트 키를 넣으면 켜지고, Gemini는 기본이 `FakeLlmClient`이며 단가(`app.llm.price.*`)는 기본값 0이다.
+
+### 의도적 범위 외
+
+- 프론트엔드·관리자 데모 웹 UI — HTTP API만 제공한다
+- 외부 공개 배포 URL, 운영 배포 자동화(ArgoCD) — kind 로컬 클러스터 검증까지만
 - 실제 영상 생성(T2V·I2V), 결제, 알림(메일·푸시), 검색엔진
 - Kafka/RabbitMQ, 마이크로서비스 분할
-- Prometheus·Grafana 모니터링 스택 (actuator health·info 노출까지만)
+- Prometheus·Grafana 모니터링 스택 — actuator health·info 노출까지만
 - 멀티테넌시, 국제화, 실제 S3·CloudFront
-- 실제 구글 로그인 왕복·실제 Gemini 호출 (키 없음)
